@@ -12,13 +12,69 @@ const IMG = {
 };
 
 const PRODUCTS = [
-  { id: 'elden-ring', name: 'Elden Ring: Shadow of the Erdtree', category: 'DLC & Items', label: 'DLC · Steam', price: 198000, original: 330000, artX: 20, artY: 347, artW: 362, artH: 170, publisher: 'FromSoftware · Bandai Namco', description: 'An expansion that adds a new region to explore, new bosses, weapons, and story content. The base game is required to play.', platform: 'Steam', delivery: 'Instant · Digital', type: 'DLC', tag: 'Action RPG' },
-  { id: 'mlbb', name: 'Mobile Legends 1,000 Diamonds', category: 'Games', label: 'Game currency', price: 208000, original: 260000, artX: 20, artY: 756, artW: 175, artH: 82, publisher: 'Moonton', description: 'A digital diamond top-up for Mobile Legends. Enter your player ID and server details during the order flow.', platform: 'Mobile', delivery: 'Digital top-up', type: 'In-game currency', tag: 'MOBA' },
-  { id: 'valorant', name: 'Valorant 2,050 VP', category: 'Games', label: 'Game currency', price: 204000, original: 240000, artX: 207, artY: 756, artW: 175, artH: 82, publisher: 'Riot Games', description: 'Valorant Points for in-game cosmetics and content. This demo listing represents a digital top-up.', platform: 'PC', delivery: 'Digital top-up', type: 'In-game currency', tag: 'Tactical FPS' },
-  { id: 'hades', name: 'Hades II', category: 'Games', label: 'Game · PC', price: 210000, original: 300000, artX: 20, artY: 911, artW: 175, artH: 145, publisher: 'Supergiant Games', description: 'Battle beyond the Underworld in this action roguelike sequel, with fast combat and a mythic world to explore.', platform: 'PC', delivery: 'Digital key', type: 'Full game', tag: 'Action Roguelike' },
-  { id: 'cyberpunk', name: 'Cyberpunk 2077: Phantom Liberty', category: 'DLC & Items', label: 'DLC · PC', price: 182000, original: 280000, artX: 207, artY: 911, artW: 175, artH: 145, publisher: 'CD Projekt Red', description: 'An espionage expansion for Cyberpunk 2077. The base game is required to access this content.', platform: 'PC', delivery: 'Digital key', type: 'Expansion', tag: 'RPG' },
-  { id: 'xbox', name: 'Xbox Game Pass Ultimate 3M', category: 'Subscriptions', label: 'Subscription', price: 540000, original: 600000, artX: 20, artY: 1142, artW: 175, artH: 155, publisher: 'Xbox', description: 'A three-month subscription listing for the Xbox Game Pass Ultimate library and member benefits.', platform: 'Xbox', delivery: 'Subscription code', type: '3-month subscription', tag: 'Subscription' },
-  { id: 'genshin', name: 'Genshin Impact Welkin Moon', category: 'Top-up', label: 'Top-up', price: 63200, original: 79000, artX: 207, artY: 1142, artW: 175, artH: 155, publisher: 'HoYoverse', description: 'A Welkin Moon top-up for Genshin Impact. Account details would be requested by a real fulfilment provider.', platform: 'Mobile · PC', delivery: 'Digital top-up', type: 'In-game item', tag: 'RPG' },
+  {
+    id: 'elden-ring', name: 'Elden Ring: Shadow of the Erdtree', category: 'DLC & Items',
+    label: 'DLC · Steam', price: 198000, original: 330000,
+    image: 'https://img.uhdpaper.com/wallpaper/elden-ring-shadow-of-the-erdtree-151%401%40o',
+    imageFallback: 'https://cdn.mos.cms.futurecdn.net/wHCtX63sXA5Sf8Edh2CRZB.jpg',
+    publisher: 'FromSoftware · Bandai Namco',
+    description: 'An expansion that adds a new region to explore, new bosses, weapons, and story content. The base game is required to play.',
+    platform: 'Steam', delivery: 'Instant · Digital', type: 'DLC', tag: 'Action RPG'
+  },
+  {
+    id: 'mlbb', name: 'Mobile Legends 1,000 Diamonds', category: 'Games',
+    label: 'Game currency', price: 208000, original: 260000,
+    image: 'https://3.bp.blogspot.com/-WnOR9vwLCeM/XSeolSecA9I/AAAAAAAAA0E/khhsCSQ6hgUONPLrwh4i4R5SeQ4kA6ngACKgBGAs/w3840-h2400-c/fanny-tigreal-alucard-miya-eudora-mobile-legends-uhdpaper.com-4K-84.jpg',
+    imageFallback: 'https://assets.nst.com.my/images/articles/mefjf_1700568076.jpg',
+    publisher: 'Moonton',
+    description: 'A digital diamond top-up for Mobile Legends. Enter your player ID and server details during the order flow.',
+    platform: 'Mobile', delivery: 'Digital top-up', type: 'In-game currency', tag: 'MOBA'
+  },
+  {
+    id: 'valorant', name: 'Valorant 2,050 VP', category: 'Games',
+    label: 'Game currency', price: 204000, original: 240000,
+    image: 'https://img.uhdpaper.com/wallpaper/valorant-agents-386%405%40c',
+    imageFallback: 'https://cdn.mos.cms.futurecdn.net/mgHQ8pd9ZEpqqNk7nqtHVN.jpg',
+    publisher: 'Riot Games',
+    description: 'Valorant Points for in-game cosmetics and content. This demo listing represents a digital top-up.',
+    platform: 'PC', delivery: 'Digital top-up', type: 'In-game currency', tag: 'Tactical FPS'
+  },
+  {
+    id: 'hades', name: 'Hades II', category: 'Games',
+    label: 'Game · PC', price: 210000, original: 300000,
+    image: 'https://image-3.uhdpaper.com/wallpaper/hades-ii-melinoe-4k-wallpaper-uhdpaper.com-9%403%40b.jpg',
+    imageFallback: 'https://imgix.bustle.com/uploads/image/2025/9/24/6f102d93/hades-2-launch.jpg',
+    publisher: 'Supergiant Games',
+    description: 'Battle beyond the Underworld in this action roguelike sequel, with fast combat and a mythic world to explore.',
+    platform: 'PC', delivery: 'Digital key', type: 'Full game', tag: 'Action Roguelike'
+  },
+  {
+    id: 'cyberpunk', name: 'Cyberpunk 2077: Phantom Liberty', category: 'DLC & Items',
+    label: 'DLC · PC', price: 182000, original: 280000,
+    image: 'https://wallpapercg.com/media/ts_orig/17794.webp',
+    imageFallback: 'https://cdn.gameleap.com/images/articles/art_0JBnOWuyqW/feature/1x.webp',
+    publisher: 'CD Projekt Red',
+    description: 'An espionage expansion for Cyberpunk 2077. The base game is required to access this content.',
+    platform: 'PC', delivery: 'Digital key', type: 'Expansion', tag: 'RPG'
+  },
+  {
+    id: 'xbox', name: 'Xbox Game Pass Ultimate 3M', category: 'Subscriptions',
+    label: 'Subscription', price: 540000, original: 600000,
+    image: 'https://cdn.myportfolio.com/7934716701b0105451fb01c70d3c553a/ee2dce74-a251-4fcc-b427-95585c52852e_rw_1920.jpg?h=80ae79d11cd84e11f23bf67a50c7bfa0',
+    imageFallback: 'https://www.videogameschronicle.com/files/2021/06/Xbox-Game-Pass-PC-Family_Key-Art-1440x810.jpg',
+    publisher: 'Xbox',
+    description: 'A three-month subscription listing for the Xbox Game Pass Ultimate library and member benefits.',
+    platform: 'Xbox', delivery: 'Subscription code', type: '3-month subscription', tag: 'Subscription'
+  },
+  {
+    id: 'genshin', name: 'Genshin Impact Welkin Moon', category: 'Top-up',
+    label: 'Top-up', price: 63200, original: 79000,
+    image: 'https://2.bp.blogspot.com/-YSRL7xmCD2Q/XQ8eHaJ9wkI/AAAAAAAAHtA/0-bVcL3HJmQ4eCCCJY8Sq9y0tGKoVw3IwCKgBGAs/w0/genshin-impact-uhdpaper.com-4K-1.jpg',
+    imageFallback: 'https://techraptor.net/sites/default/files/styles/960_540/public/2020-10/Genshin%20Impact%20Mobile%20Downloads%20Main.jpg?itok=PeEXtt-Y',
+    publisher: 'HoYoverse',
+    description: 'A Welkin Moon top-up for Genshin Impact. Account details would be requested by a real fulfilment provider.',
+    platform: 'Mobile · PC', delivery: 'Digital top-up', type: 'In-game item', tag: 'RPG'
+  },
 ];
 
 const TENORS = [2, 3, 4, 6];
@@ -198,22 +254,20 @@ function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, 
 
 
 function ArtCrop({ product, className = '' }) {
-  // Crop a single product-art rectangle from the original catalogue export.
-  // Percentage geometry makes the crop scale with its actual rendered width,
-  // instead of staying locked to the original 175px mobile card width.
-  const style = {
-    backgroundImage: 'url(/screens/deals.png)',
-    backgroundSize: (402 / product.artW * 100) + '% auto',
-    backgroundPosition: (product.artX / (402 - product.artW) * 100) + '% ' + (product.artY / (1397 - product.artH) * 100) + '%',
-    backgroundRepeat: 'no-repeat',
-    backgroundColor: 'transparent',
-    aspectRatio: product.artW + ' / ' + product.artH,
-    height: 'auto',
-    flex: '0 0 auto',
-  };
-  return <div className={'art-crop ' + className} style={style} role="img" aria-label={product.name} />;
+  return <img
+    className={'art-crop ' + className}
+    src={product.image}
+    alt={product.name + ' game artwork'}
+    loading="lazy"
+    decoding="async"
+    referrerPolicy="no-referrer"
+    onError={(event) => {
+      const fallback = product.imageFallback;
+      if (fallback && event.currentTarget.src !== fallback) event.currentTarget.src = fallback;
+      else event.currentTarget.style.visibility = 'hidden';
+    }}
+  />;
 }
-
 function ProductCard({ product, onClick, featured = false }) {
   return <button className={'product-card ' + (featured ? 'featured-product-card' : '')} onClick={onClick}>
     <ArtCrop product={product} className="product-card-art" />
