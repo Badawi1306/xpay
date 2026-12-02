@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { isSupabaseConfigured, supabase, getProfile, getTransactions, saveTransaction } from './lib/supabase';
+import { isSupabaseConfigured, supabase, getProfile, getTransactions, saveTransaction, getInstallments, getInstallmentPayments, payInstallment } from './lib/supabase';
 
 const W = 402;
 const IMG = {
@@ -383,6 +383,107 @@ const PRODUCTS = [
 
 const TENORS = [2, 3, 4, 6];
 const CATEGORIES = ['All', 'Games', 'Top-up', 'DLC & Items', 'Subscriptions'];
+
+const PAYMENT_METHODS = [
+  { id: 'qris', label: 'QRIS', group: 'QR payment', detail: 'Scan with a participating banking or e-wallet app', mark: 'QR', tone: 'qris' },
+  { id: 'bca_va', label: 'BCA Virtual Account', group: 'Bank transfer', detail: 'Demo BCA transfer method', mark: 'BCA' },
+  { id: 'mandiri_va', label: 'Mandiri Virtual Account', group: 'Bank transfer', detail: 'Demo Mandiri transfer method', mark: 'M' },
+  { id: 'bri_va', label: 'BRI Virtual Account', group: 'Bank transfer', detail: 'Demo BRI transfer method', mark: 'BRI' },
+  { id: 'bsi_va', label: 'BSI Virtual Account', group: 'Bank transfer', detail: 'Demo Bank Syariah Indonesia transfer method', mark: 'BSI' },
+  { id: 'bni_va', label: 'BNI Virtual Account', group: 'Bank transfer', detail: 'Demo BNI transfer method', mark: 'BNI' },
+  { id: 'permata_va', label: 'Permata Virtual Account', group: 'Bank transfer', detail: 'Demo Permata transfer method', mark: 'P' },
+  { id: 'bank_jago', label: 'Bank Jago', group: 'Bank transfer', detail: 'Demo bank transfer method', mark: 'JAGO' },
+  { id: 'neobank', label: 'NeoBank (Bank Neo Commerce)', group: 'Bank transfer', detail: 'Demo bank transfer method', mark: 'NEO' },
+  { id: 'gopay', label: 'GoPay', group: 'E-wallet', detail: 'Demo e-wallet payment method', mark: 'Go' },
+  { id: 'dana', label: 'DANA', group: 'E-wallet', detail: 'Demo e-wallet payment method', mark: 'D' },
+];
+
+const localInstallmentsKey = (id) => 'xpay_installments_' + id;
+const localPaymentsKey = (id) => 'xpay_installment_payments_' + id;
+const dateOnly = (value) => {
+  if (!value) return '';
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(value);
+  return String(date.getFullYear()) + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
+};
+const dateFromOnly = (value) => {
+  const parts = String(value || '').split('-').map(Number);
+  return new Date(parts[0] || 2000, (parts[1] || 1) - 1, parts[2] || 1);
+};
+const currentDateOnly = () => dateOnly(new Date());
+const displayDateOnly = (value) => dateFromOnly(dateOnly(value)).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+function mapTransactionRow(row) {
+  return {
+    id: row.transaction_code,
+    dbId: row.id,
+    productName: row.product_name,
+    category: row.product_category,
+    total: Number(row.amount),
+    tenor: row.installment_count,
+    monthly: Number(row.installment_amount),
+    status: row.status,
+    createdAt: row.created_at,
+  };
+}
+
+function mapInstallmentRow(row, transactions = []) {
+  const transaction = transactions.find((item) => item.dbId === row.transaction_id);
+  const rawStatus = row.status || 'scheduled';
+  const status = rawStatus !== 'paid' && dateOnly(row.due_date) < currentDateOnly() ? 'overdue' : rawStatus;
+  return {
+    id: row.id,
+    transactionId: row.transaction_id,
+    transactionCode: transaction?.id || '',
+    productName: transaction?.productName || 'XPay purchase',
+    sequence: row.sequence,
+    dueDate: dateOnly(row.due_date),
+    amount: Number(row.amount),
+    status,
+    paidAt: row.paid_at || null,
+    paymentMethod: row.payment_method || null,
+    paymentReference: row.payment_reference || null,
+  };
+}
+
+function makeLocalInstallments(transaction) {
+  return getSchedule(transaction).map((row) => ({
+    id: transaction.id + '-inst-' + row.sequence,
+    transactionId: transaction.id,
+    transactionCode: transaction.id,
+    productName: transaction.productName,
+    sequence: row.sequence,
+    dueDate: dateOnly(row.due),
+    amount: row.amount,
+    status: 'scheduled',
+    paidAt: null,
+    paymentMethod: null,
+    paymentReference: null,
+  }));
+}
+
+function getInstallmentStatus(installment) {
+  if (installment.status === 'paid') return 'paid';
+  return dateOnly(installment.dueDate) < currentDateOnly() ? 'overdue' : 'scheduled';
+}
+
+function mapPaymentRow(row, installments = []) {
+  const installment = installments.find((item) => item.id === row.installment_id);
+  const method = PAYMENT_METHODS.find((item) => item.id === row.payment_method);
+  return {
+    id: row.id,
+    installmentId: row.installment_id,
+    productName: installment?.productName || 'XPay purchase',
+    sequence: installment?.sequence || null,
+    amount: Number(row.amount),
+    paymentMethod: row.payment_method,
+    paymentMethodLabel: method?.label || row.payment_method,
+    paymentReference: row.payment_reference,
+    paidAt: row.paid_at,
+    status: row.status || 'demo_paid',
+  };
+}
+
 const money = (value) => 'Rp' + Number(value || 0).toLocaleString('id-ID');
 const readStore = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const writeStore = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage may be unavailable */ } };
@@ -640,6 +741,19 @@ function App() {
     const saved = readStore('xpay_session', null);
     return saved?.mode === 'local' ? readStore(localTransactionsKey(saved.id), []) : [];
   });
+  const [installments, setInstallments] = useState(() => {
+    const saved = readStore('xpay_session', null);
+    if (saved?.mode !== 'local') return [];
+    const stored = readStore(localInstallmentsKey(saved.id), null);
+    return stored || readStore(localTransactionsKey(saved.id), []).flatMap(makeLocalInstallments);
+  });
+  const [installmentPayments, setInstallmentPayments] = useState(() => {
+    const saved = readStore('xpay_session', null);
+    return saved?.mode === 'local' ? readStore(localPaymentsKey(saved.id), []) : [];
+  });
+  const [selectedInstallment, setSelectedInstallment] = useState(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(null);
+  const [installmentFilter, setInstallmentFilter] = useState('unpaid');
   const [fields, setFields] = useState({ email: '', password: '', fullName: '', phone: '', confirmPassword: '', otp: '', pin: '' });
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(PRODUCTS[0]);
@@ -669,8 +783,16 @@ function App() {
     if (nextUser) {
       setUser(nextUser);
       writeStore('xpay_session', nextUser);
-      if (nextUser.mode === 'local') setTransactions(readStore(localTransactionsKey(nextUser.id), []));
-      if (nextUser.mode === 'guest') setTransactions([]);
+      if (nextUser.mode === 'local') {
+        const savedTransactions = readStore(localTransactionsKey(nextUser.id), []);
+        const savedInstallments = readStore(localInstallmentsKey(nextUser.id), null) || savedTransactions.flatMap(makeLocalInstallments);
+        setTransactions(savedTransactions);
+        setInstallments(savedInstallments);
+        setInstallmentPayments(readStore(localPaymentsKey(nextUser.id), []));
+      }
+      if (nextUser.mode === 'guest') {
+        setTransactions([]); setInstallments([]); setInstallmentPayments([]);
+      }
     }
     setScreen(next);
     window.location.hash = next;
@@ -694,7 +816,7 @@ function App() {
     const applySession = async (session) => {
       if (!active) return;
       if (!session?.user) {
-        setUser(null); setProfile(null); setTransactions([]); writeStore('xpay_session', null);
+        setUser(null); setProfile(null); setTransactions([]); setInstallments([]); setInstallmentPayments([]); writeStore('xpay_session', null);
         return;
       }
       const authUser = session.user;
@@ -702,10 +824,17 @@ function App() {
       setUser(nextUser); writeStore('xpay_session', nextUser);
       if (!window.location.hash) setScreen('home');
       try {
-        const results = await Promise.all([getProfile(authUser.id), getTransactions(authUser.id)]);
+        const results = await Promise.all([
+          getProfile(authUser.id), getTransactions(authUser.id),
+          getInstallments(authUser.id), getInstallmentPayments(authUser.id)
+        ]);
         if (!active) return;
+        const mappedTransactions = results[1].map(mapTransactionRow);
+        const mappedInstallments = results[2].map((row) => mapInstallmentRow(row, mappedTransactions));
         setProfile(results[0]);
-        setTransactions(results[1].map((row) => ({ id: row.transaction_code, productName: row.product_name, category: row.product_category, total: row.amount, tenor: row.installment_count, monthly: row.installment_amount, status: row.status, createdAt: row.created_at })));
+        setTransactions(mappedTransactions);
+        setInstallments(mappedInstallments);
+        setInstallmentPayments(results[3].map((row) => mapPaymentRow(row, mappedInstallments)));
       } catch (error) { if (active) notify('Account data could not be loaded: ' + error.message); }
     };
     supabase.auth.getSession().then(({ data, error }) => { if (error) notify(error.message); applySession(data?.session); });
@@ -749,9 +878,16 @@ function App() {
         const nextUser = { id: authUser.id, email: authUser.email, name: authUser.user_metadata?.full_name || authUser.email.split('@')[0], mode: 'supabase' };
         go('home', nextUser);
         try {
-          const values = await Promise.all([getProfile(authUser.id), getTransactions(authUser.id)]);
+          const values = await Promise.all([
+            getProfile(authUser.id), getTransactions(authUser.id),
+            getInstallments(authUser.id), getInstallmentPayments(authUser.id)
+          ]);
+          const mappedTransactions = values[1].map(mapTransactionRow);
+          const mappedInstallments = values[2].map((row) => mapInstallmentRow(row, mappedTransactions));
           setProfile(values[0]);
-          setTransactions(values[1].map((row) => ({ id: row.transaction_code, productName: row.product_name, category: row.product_category, total: row.amount, tenor: row.installment_count, monthly: row.installment_amount, status: row.status, createdAt: row.created_at })));
+          setTransactions(mappedTransactions);
+          setInstallments(mappedInstallments);
+          setInstallmentPayments(values[3].map((row) => mapPaymentRow(row, mappedInstallments)));
         } catch (error) { notify('Signed in, but account data could not be loaded: ' + error.message); }
       }
     } catch (error) {
@@ -805,7 +941,7 @@ function App() {
   async function logout() {
     try { if (supabase && user?.mode === 'supabase') await supabase.auth.signOut(); }
     catch (error) { notify('Sign out issue: ' + error.message); }
-    setUser(null); setProfile(null); setTransactions([]); writeStore('xpay_session', null); go('login');
+    setUser(null); setProfile(null); setTransactions([]); setInstallments([]); setInstallmentPayments([]); setSelectedInstallment(null); setSelectedPaymentMethod(null); writeStore('xpay_session', null); go('login');
   }
 
   function chooseProduct(product) {
@@ -839,13 +975,28 @@ function App() {
     if (!currentTransaction || isGuest) { notify('Please sign in again to complete this demo purchase.'); go('login'); return; }
     setBusy(true);
     try {
-      if (supabase && user.mode === 'supabase') await saveTransaction(user.id, currentTransaction);
-      const previous = user.mode === 'supabase' ? transactions : readStore(localTransactionsKey(user.id), []);
-      const next = [currentTransaction, ...previous];
-      if (user.mode !== 'supabase') writeStore(localTransactionsKey(user.id), next);
-      setTransactions(next);
+      if (supabase && user.mode === 'supabase') {
+        await saveTransaction(user.id, currentTransaction);
+        const [transactionRows, installmentRows, paymentRows] = await Promise.all([
+          getTransactions(user.id), getInstallments(user.id), getInstallmentPayments(user.id)
+        ]);
+        const mappedTransactions = transactionRows.map(mapTransactionRow);
+        const mappedInstallments = installmentRows.map((row) => mapInstallmentRow(row, mappedTransactions));
+        setTransactions(mappedTransactions);
+        setInstallments(mappedInstallments);
+        setInstallmentPayments(paymentRows.map((row) => mapPaymentRow(row, mappedInstallments)));
+      } else {
+        const previous = readStore(localTransactionsKey(user.id), []);
+        const next = [currentTransaction, ...previous];
+        const createdInstallments = makeLocalInstallments(currentTransaction);
+        const nextInstallments = [...createdInstallments, ...readStore(localInstallmentsKey(user.id), [])];
+        writeStore(localTransactionsKey(user.id), next);
+        writeStore(localInstallmentsKey(user.id), nextInstallments);
+        setTransactions(next);
+        setInstallments(nextInstallments);
+      }
       setScreen('success'); window.location.hash = 'success';
-      notify('Demo payment recorded. No real payment was made.');
+      notify('Demo purchase recorded. Monthly installments have been scheduled.');
     } catch (error) { notify('Could not save the demo transaction: ' + error.message); }
     finally { setBusy(false); }
   }
@@ -854,6 +1005,72 @@ function App() {
     const next = (fields.pin + digit).slice(0, 6);
     update('pin', next);
     if (next.length === 6) window.setTimeout(() => completePinPayment(), 180);
+  }
+
+  function beginInstallmentPayment(installment) {
+    const item = { ...installment, status: getInstallmentStatus(installment) };
+    if (item.status === 'paid') return notify('This installment is already marked as paid.');
+    setSelectedInstallment(item);
+    setSelectedPaymentMethod(null);
+    go('payment-methods');
+  }
+
+  function chooseInstallmentMethod(method) {
+    if (!selectedInstallment) return notify('Choose an installment first.');
+    setSelectedPaymentMethod(method);
+    go('payment-instructions');
+  }
+
+  async function completeInstallmentPayment() {
+    if (!selectedInstallment || !selectedPaymentMethod) return notify('Choose a payment method first.');
+    if (isGuest) { notify('Sign in to pay an installment.'); go('login'); return; }
+    setBusy(true);
+    try {
+      const reference = 'XPY-DEMO-' + crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase();
+      const paidAt = new Date().toISOString();
+      let paymentRecord;
+      if (supabase && user.mode === 'supabase') {
+        await payInstallment(selectedInstallment.id, selectedPaymentMethod.id);
+        const [transactionRows, installmentRows, paymentRows] = await Promise.all([
+          getTransactions(user.id), getInstallments(user.id), getInstallmentPayments(user.id)
+        ]);
+        const mappedTransactions = transactionRows.map(mapTransactionRow);
+        const mappedInstallments = installmentRows.map((row) => mapInstallmentRow(row, mappedTransactions));
+        const mappedPayments = paymentRows.map((row) => mapPaymentRow(row, mappedInstallments));
+        setTransactions(mappedTransactions);
+        setInstallments(mappedInstallments);
+        setInstallmentPayments(mappedPayments);
+        paymentRecord = mappedPayments.find((row) => row.installmentId === selectedInstallment.id) || {
+          id: reference, installmentId: selectedInstallment.id, amount: selectedInstallment.amount,
+          paymentMethod: selectedPaymentMethod.id, paymentMethodLabel: selectedPaymentMethod.label,
+          paymentReference: selectedInstallment.paymentReference || reference, paidAt, status: 'demo_paid',
+        };
+      } else {
+        const nextInstallments = installments.map((item) => item.id === selectedInstallment.id
+          ? { ...item, status: 'paid', paidAt, paymentMethod: selectedPaymentMethod.id, paymentReference: reference }
+          : item);
+        const record = {
+          id: reference, installmentId: selectedInstallment.id, productName: selectedInstallment.productName,
+          sequence: selectedInstallment.sequence, amount: selectedInstallment.amount,
+          paymentMethod: selectedPaymentMethod.id, paymentMethodLabel: selectedPaymentMethod.label,
+          paymentReference: reference, paidAt, status: 'demo_paid',
+        };
+        const nextPayments = [record, ...installmentPayments];
+        setInstallments(nextInstallments);
+        setInstallmentPayments(nextPayments);
+        writeStore(localInstallmentsKey(user.id), nextInstallments);
+        writeStore(localPaymentsKey(user.id), nextPayments);
+        paymentRecord = record;
+      }
+      setSelectedInstallment((old) => old ? { ...old, status: 'paid', paidAt, paymentMethod: selectedPaymentMethod.id, paymentReference: paymentRecord.paymentReference || reference } : old);
+      setScreen('payment-success');
+      window.location.hash = 'payment-success';
+      notify('Demo installment marked as paid. No real money was transferred.');
+    } catch (error) {
+      notify('Could not record demo payment: ' + error.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   function setCap() {
@@ -878,7 +1095,15 @@ function App() {
   const now = new Date();
   const totalUsed = transactions.filter((item) => { const date = new Date(item.createdAt || 0); return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear(); }).reduce((sum, item) => sum + Number(item.total || 0), 0);
   const points = 1250 + transactions.length * 25;
-  const nextPayment = transactions.flatMap((item) => getSchedule(item)).sort((a, b) => a.due - b.due)[0];
+  const enrichedInstallments = installments.map((item) => ({
+    ...item,
+    status: getInstallmentStatus(item),
+    due: dateFromOnly(item.dueDate),
+  })).map((item) => ({
+    ...item,
+    product: transactions.find((transaction) => transaction.dbId === item.transactionId || transaction.id === item.transactionId || transaction.id === item.transactionCode)?.productName || item.productName || 'XPay purchase',
+  }));
+  const nextPayment = enrichedInstallments.filter((item) => item.status !== 'paid').sort((a, b) => a.due - b.due)[0];
   const formattedDate = (date) => date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
   const homeFooter = [
