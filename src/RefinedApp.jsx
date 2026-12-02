@@ -520,7 +520,7 @@ function OriginalScreen({ screen, hotspots = [], inputs = [], nav = false, extra
   </div>;
 }
 
-function DesktopSidebar({ active, go }) {
+function DesktopSidebar({ active, go, action, back }) {
   const primary = [
     { id: 'home', icon: '⌂', label: 'Overview' },
     { id: 'deals', icon: '◈', label: 'Explore games' },
@@ -541,6 +541,8 @@ function DesktopSidebar({ active, go }) {
     <nav className="sidebar-nav">{primary.map((item) => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => go(item.id)}><span>{item.icon}</span>{item.label}</button>)}</nav>
     <div className="sidebar-label sidebar-account-label">YOUR ACCOUNT</div>
     <nav className="sidebar-nav">{account.map((item) => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => go(item.id)}><span>{item.icon}</span>{item.label}</button>)}</nav>
+    {back && <button className="desktop-nav-back" onClick={() => go(back)} aria-label="Go back">‹</button>}
+    {action && <div className="desktop-nav-action">{action}</div>}
     <div className="sidebar-promo"><img className="sidebar-promo-logo" src="/brand/xpay-logo.webp" alt="XPay logo" /><span>XPAY PAYLATER</span><b>More games.<br/>Smarter payments.</b><button onClick={() => go('apply-identity')}>Explore XPay →</button></div>
     <div className="sidebar-foot"><span className="sidebar-status-dot" /> Prototype environment</div>
   </aside>;
@@ -548,7 +550,7 @@ function DesktopSidebar({ active, go }) {
 
 function Page({ title, subtitle, go, back, active = 'deals', action, children, noNav = false }) {
   return <div className="page-shell">
-    <DesktopSidebar active={active} go={go} />
+    <DesktopSidebar active={active} go={go} action={action} back={back} />
     <section className="page-main">
       <header className="page-header">
         {back && <button className="header-back" onClick={() => go(back)} aria-label="Go back">‹</button>}
