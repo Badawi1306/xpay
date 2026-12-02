@@ -12,36 +12,19 @@ const IMG = {
 };
 
 const PRODUCTS = [
+  // FULL GAMES
   {
-    id: 'elden-ring', name: 'Elden Ring: Shadow of the Erdtree', category: 'DLC & Items',
-    label: 'DLC · Steam', price: 198000, original: 330000,
-    image: 'https://img.uhdpaper.com/wallpaper/elden-ring-shadow-of-the-erdtree-151%401%40o',
-    imageFallback: 'https://cdn.mos.cms.futurecdn.net/wHCtX63sXA5Sf8Edh2CRZB.jpg',
+    id: 'elden-ring', name: 'Elden Ring', category: 'Games',
+    label: 'Full game · PC', price: 599000, original: 699000,
+    image: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1784684281',
+    imageFallback: 'https://img.uhdpaper.com/wallpaper/elden-ring-shadow-of-the-erdtree-151%401%40o',
     publisher: 'FromSoftware · Bandai Namco',
-    description: 'An expansion that adds a new region to explore, new bosses, weapons, and story content. The base game is required to play.',
-    platform: 'Steam', delivery: 'Instant · Digital', type: 'DLC', tag: 'Action RPG'
-  },
-  {
-    id: 'mlbb', name: 'Mobile Legends 1,000 Diamonds', category: 'Games',
-    label: 'Game currency', price: 208000, original: 260000,
-    image: 'https://3.bp.blogspot.com/-WnOR9vwLCeM/XSeolSecA9I/AAAAAAAAA0E/khhsCSQ6hgUONPLrwh4i4R5SeQ4kA6ngACKgBGAs/w3840-h2400-c/fanny-tigreal-alucard-miya-eudora-mobile-legends-uhdpaper.com-4K-84.jpg',
-    imageFallback: 'https://assets.nst.com.my/images/articles/mefjf_1700568076.jpg',
-    publisher: 'Moonton',
-    description: 'A digital diamond top-up for Mobile Legends. Enter your player ID and server details during the order flow.',
-    platform: 'Mobile', delivery: 'Digital top-up', type: 'In-game currency', tag: 'MOBA'
-  },
-  {
-    id: 'valorant', name: 'Valorant 2,050 VP', category: 'Games',
-    label: 'Game currency', price: 204000, original: 240000,
-    image: 'https://img.uhdpaper.com/wallpaper/valorant-agents-386%405%40c',
-    imageFallback: 'https://cdn.mos.cms.futurecdn.net/mgHQ8pd9ZEpqqNk7nqtHVN.jpg',
-    publisher: 'Riot Games',
-    description: 'Valorant Points for in-game cosmetics and content. This demo listing represents a digital top-up.',
-    platform: 'PC', delivery: 'Digital top-up', type: 'In-game currency', tag: 'Tactical FPS'
+    description: 'Explore the Lands Between in FromSoftware’s open-world action RPG. This listing represents the base game, not the Shadow of the Erdtree expansion.',
+    platform: 'PC · Steam', delivery: 'Digital key', type: 'Full game', tag: 'Action RPG'
   },
   {
     id: 'hades', name: 'Hades II', category: 'Games',
-    label: 'Game · PC', price: 210000, original: 300000,
+    label: 'Full game · PC', price: 210000, original: 300000,
     image: 'https://image-3.uhdpaper.com/wallpaper/hades-ii-melinoe-4k-wallpaper-uhdpaper.com-9%403%40b.jpg',
     imageFallback: 'https://imgix.bustle.com/uploads/image/2025/9/24/6f102d93/hades-2-launch.jpg',
     publisher: 'Supergiant Games',
@@ -49,31 +32,352 @@ const PRODUCTS = [
     platform: 'PC', delivery: 'Digital key', type: 'Full game', tag: 'Action Roguelike'
   },
   {
-    id: 'cyberpunk', name: 'Cyberpunk 2077: Phantom Liberty', category: 'DLC & Items',
-    label: 'DLC · PC', price: 182000, original: 280000,
+    id: 'cyberpunk', name: 'Cyberpunk 2077', category: 'Games',
+    label: 'Full game · PC', price: 299000, original: 499000,
+    image: 'https://wallpapercg.com/media/ts_orig/17794.webp',
+    imageFallback: 'https://cdn.gameleap.com/images/articles/art_0JBnOWuyqW/feature/1x.webp',
+    publisher: 'CD Projekt Red',
+    description: 'Become a cyberpunk mercenary in Night City. This is the base game; Phantom Liberty is listed separately under DLC & Items.',
+    platform: 'PC · Steam', delivery: 'Digital key', type: 'Full game', tag: 'Open-world RPG'
+  },
+  {
+    id: 'dark-souls-3', name: 'Dark Souls III', category: 'Games',
+    label: 'Full game · PC', price: 399000, original: 599000,
+    image: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/374320/header.jpg?t=1748630784',
+    imageFallback: 'https://cdn.cloudflare.steamstatic.com/steam/apps/374320/header.jpg',
+    publisher: 'FromSoftware · Bandai Namco',
+    description: 'A dark fantasy action RPG known for challenging combat, interconnected areas, and formidable bosses.',
+    platform: 'PC · Steam', delivery: 'Digital key', type: 'Full game', tag: 'Souls-like'
+  },
+  {
+    id: 'sekiro', name: 'Sekiro: Shadows Die Twice', category: 'Games',
+    label: 'Full game · PC', price: 399000, original: 599000,
+    image: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/814380/header.jpg',
+    imageFallback: 'https://image.api.playstation.com/vulcan/img/rnd/202010/0706/6G0v8a8K7LZ1dQp8j3e8rKQy.png',
+    publisher: 'FromSoftware · Activision',
+    description: 'A precision-focused action adventure set in a reimagined late-1500s Japan.',
+    platform: 'PC · Steam', delivery: 'Digital key', type: 'Full game', tag: 'Action Adventure'
+  },
+  {
+    id: 'far-cry-6', name: 'Far Cry 6', category: 'Games',
+    label: 'Full game · PC', price: 249000, original: 499000,
+    image: 'https://image.api.playstation.com/vulcan/img/rnd/202106/0722/s3zMp9o1SdEtPJK267avcCxT.jpg',
+    imageFallback: 'https://cdn.cloudflare.steamstatic.com/steam/apps/2369390/header.jpg',
+    publisher: 'Ubisoft',
+    description: 'Fight back against a dictatorship on the fictional Caribbean island of Yara in this open-world action shooter.',
+    platform: 'PC · Ubisoft Connect', delivery: 'Digital activation', type: 'Full game', tag: 'Open-world FPS'
+  },
+  {
+    id: 'call-of-duty-mw3', name: 'Call of Duty: Modern Warfare III', category: 'Games',
+    label: 'Full game · PC', price: 699000, original: 899000,
+    image: 'https://xboxwire.thesourcemediaassets.com/sites/2/2023/10/03_PJ_SECONDARY_KA_16_9_BRANDED_083123-Copy-b29025413084014ac21c.jpg',
+    imageFallback: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2519060/header.jpg',
+    publisher: 'Activision · Sledgehammer Games',
+    description: 'A first-person shooter featuring a campaign, competitive multiplayer, and Zombies mode.',
+    platform: 'PC · Steam / Battle.net', delivery: 'Digital activation', type: 'Full game', tag: 'FPS'
+  },
+  {
+    id: 'rdr2', name: 'Red Dead Redemption 2', category: 'Games',
+    label: 'Full game · PC', price: 349000, original: 899000,
+    image: 'https://i0.wp.com/screenhub.blog/wp-content/uploads/2018/08/red-dead-redemption-2-banner-screehub-entrtainment.jpg?fit=1200%2C675&ssl=1',
+    imageFallback: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg?t=1759502961',
+    publisher: 'Rockstar Games',
+    description: 'An open-world western following Arthur Morgan and the Van der Linde gang.',
+    platform: 'PC · Steam / Rockstar', delivery: 'Digital activation', type: 'Full game', tag: 'Open-world Adventure'
+  },
+  {
+    id: 'hogwarts-legacy', name: 'Hogwarts Legacy', category: 'Games',
+    label: 'Full game · PC', price: 349000, original: 899000,
+    image: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/990080/a3cdc6f40d97df8ac993679c2dd1edeb5222421e/header.jpg?t=1778797474',
+    imageFallback: 'https://gameroom.lt/pages/hogwarts-legacy/img/main.png',
+    publisher: 'Avalanche Software · Warner Bros. Games',
+    description: 'Explore Hogwarts and the wider wizarding world in an open-world action RPG set in the 1800s.',
+    platform: 'PC · Steam', delivery: 'Digital key', type: 'Full game', tag: 'Fantasy RPG'
+  },
+  {
+    id: 'black-myth-wukong', name: 'Black Myth: Wukong', category: 'Games',
+    label: 'Full game · PC', price: 699000, original: 799000,
+    image: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/header.jpg?t=1760601605',
+    imageFallback: 'https://cdn.hk01.com/di/media/images/dw/20241025/926449186793066496036789.png/aTp1xqWDBCkwDfC-C7MvxS5DjQBaiuSxdLdLG3S3Sxs?v=w1920',
+    publisher: 'Game Science',
+    description: 'An action RPG rooted in Chinese mythology, inspired by the legend of the Monkey King.',
+    platform: 'PC · Steam', delivery: 'Digital key', type: 'Full game', tag: 'Action RPG'
+  },
+  {
+    id: 'baldurs-gate-3', name: 'Baldur’s Gate 3', category: 'Games',
+    label: 'Full game · PC', price: 599000, original: 799000,
+    image: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1777363040',
+    imageFallback: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg',
+    publisher: 'Larian Studios',
+    description: 'A story-rich party-based RPG set in the world of Dungeons & Dragons.',
+    platform: 'PC · Steam', delivery: 'Digital key', type: 'Full game', tag: 'Turn-based RPG'
+  },
+  {
+    id: 'monster-hunter-wilds', name: 'Monster Hunter Wilds', category: 'Games',
+    label: 'Full game · PC', price: 699000, original: 899000,
+    image: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2246340/header.jpg?t=1785888380',
+    imageFallback: 'https://cdn.hk01.com/di/media/images/dw/20241025/926449186793066496036789.png/aTp1xqWDBCkwDfC-C7MvxS5DjQBaiuSxdLdLG3S3Sxs?v=w1920',
+    publisher: 'CAPCOM',
+    description: 'Hunt powerful monsters across a living world whose environments change with the forces of nature.',
+    platform: 'PC · Steam', delivery: 'Digital key', type: 'Full game', tag: 'Action RPG'
+  },
+  {
+    id: 'rainbow-six-siege-elite', name: 'Rainbow Six Siege X · Elite Edition', category: 'Games',
+    label: 'Premium edition · PC', price: 329000, original: 399000,
+    image: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/359550/dbd0c4a94a49fa7a1a2ee3b1426592334c195f88/header_alt_assets_24.jpg?t=1786117431',
+    imageFallback: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/359550/header.jpg',
+    publisher: 'Ubisoft',
+    description: 'A paid premium-access edition for Rainbow Six Siege X. Free Access already exists for basic modes; this edition adds premium access and unlocks.',
+    platform: 'PC · Steam / Ubisoft Connect', delivery: 'Digital activation', type: 'Premium edition', tag: 'Tactical FPS'
+  },
+
+  // DLC & EXPANSIONS
+  {
+    id: 'elden-ring-dlc', name: 'Elden Ring: Shadow of the Erdtree', category: 'DLC & Items',
+    label: 'Expansion · Steam', price: 198000, original: 330000,
+    image: 'https://img.uhdpaper.com/wallpaper/elden-ring-shadow-of-the-erdtree-151%401%40o',
+    imageFallback: 'https://cdn.mos.cms.futurecdn.net/wHCtX63sXA5Sf8Edh2CRZB.jpg',
+    publisher: 'FromSoftware · Bandai Namco',
+    description: 'An expansion that adds a new region to explore, new bosses, weapons, and story content. The base game is required to play.',
+    platform: 'PC · Steam', delivery: 'Digital key', type: 'DLC', tag: 'Action RPG'
+  },
+  {
+    id: 'cyberpunk-dlc', name: 'Cyberpunk 2077: Phantom Liberty', category: 'DLC & Items',
+    label: 'Expansion · PC', price: 182000, original: 280000,
     image: 'https://wallpapercg.com/media/ts_orig/17794.webp',
     imageFallback: 'https://cdn.gameleap.com/images/articles/art_0JBnOWuyqW/feature/1x.webp',
     publisher: 'CD Projekt Red',
     description: 'An espionage expansion for Cyberpunk 2077. The base game is required to access this content.',
     platform: 'PC', delivery: 'Digital key', type: 'Expansion', tag: 'RPG'
   },
+
+  // TOP-UPS, CURRENCY AND ACCOUNT PERKS
   {
-    id: 'xbox', name: 'Xbox Game Pass Ultimate 3M', category: 'Subscriptions',
-    label: 'Subscription', price: 540000, original: 600000,
-    image: 'https://cdn.myportfolio.com/7934716701b0105451fb01c70d3c553a/ee2dce74-a251-4fcc-b427-95585c52852e_rw_1920.jpg?h=80ae79d11cd84e11f23bf67a50c7bfa0',
-    imageFallback: 'https://www.videogameschronicle.com/files/2021/06/Xbox-Game-Pass-PC-Family_Key-Art-1440x810.jpg',
-    publisher: 'Xbox',
-    description: 'A three-month subscription listing for the Xbox Game Pass Ultimate library and member benefits.',
-    platform: 'Xbox', delivery: 'Subscription code', type: '3-month subscription', tag: 'Subscription'
+    id: 'mlbb', name: 'Mobile Legends · 1,000 Diamonds', category: 'Top-up',
+    label: 'Diamond top-up', price: 208000, original: 260000,
+    image: 'https://3.bp.blogspot.com/-WnOR9vwLCeM/XSeolSecA9I/AAAAAAAAA0E/khhsCSQ6hgUONPLrwh4i4R5SeQ4kA6ngACKgBGAs/w3840-h2400-c/fanny-tigreal-alucard-miya-eudora-mobile-legends-uhdpaper.com-4K-84.jpg',
+    imageFallback: 'https://assets.nst.com.my/images/articles/mefjf_1700568076.jpg',
+    publisher: 'Moonton',
+    description: 'A demo package of Mobile Legends Diamonds. Official top-up flows use a Player ID and Zone ID.',
+    platform: 'Mobile', delivery: 'Digital top-up', type: 'In-game currency', tag: 'MOBA'
   },
   {
-    id: 'genshin', name: 'Genshin Impact Welkin Moon', category: 'Top-up',
-    label: 'Top-up', price: 63200, original: 79000,
+    id: 'mlbb-408', name: 'Mobile Legends · 408 Diamonds', category: 'Top-up',
+    label: 'Diamond top-up', price: 120000, original: 145000,
+    image: 'https://3.bp.blogspot.com/-WnOR9vwLCeM/XSeolSecA9I/AAAAAAAAA0E/khhsCSQ6hgUONPLrwh4i4R5SeQ4kA6ngACKgBGAs/w3840-h2400-c/fanny-tigreal-alucard-miya-eudora-mobile-legends-uhdpaper.com-4K-84.jpg',
+    imageFallback: 'https://assets.nst.com.my/images/articles/mefjf_1700568076.jpg',
+    publisher: 'Moonton',
+    description: 'A smaller Diamond bundle for Mobile Legends. Official top-up flows use a Player ID and Zone ID.',
+    platform: 'Mobile', delivery: 'Digital top-up', type: 'In-game currency', tag: 'MOBA'
+  },
+  {
+    id: 'valorant', name: 'VALORANT · 2,050 VP', category: 'Top-up',
+    label: 'VP top-up', price: 224000, original: 249000,
+    image: 'https://img.uhdpaper.com/wallpaper/valorant-agents-386%405%40c',
+    imageFallback: 'https://cdn.mos.cms.futurecdn.net/mgHQ8pd9ZEpqqNk7nqtHVN.jpg',
+    publisher: 'Riot Games',
+    description: 'A VALORANT Points bundle for skins, bundles, and other in-game content. This demo item is not delivered to a Riot account.',
+    platform: 'PC', delivery: 'Digital top-up', type: 'In-game currency', tag: 'Tactical FPS'
+  },
+  {
+    id: 'valorant-475', name: 'VALORANT · 475 VP', category: 'Top-up',
+    label: 'VP top-up', price: 56000, original: 65000,
+    image: 'https://img.uhdpaper.com/wallpaper/valorant-agents-386%405%40c',
+    imageFallback: 'https://cdn.mos.cms.futurecdn.net/mgHQ8pd9ZEpqqNk7nqtHVN.jpg',
+    publisher: 'Riot Games',
+    description: 'A starter VALORANT Points bundle for smaller purchases. Demo listing only.',
+    platform: 'PC', delivery: 'Digital top-up', type: 'In-game currency', tag: 'Tactical FPS'
+  },
+  {
+    id: 'genshin', name: 'Genshin Impact · Welkin Moon', category: 'Top-up',
+    label: 'Blessing · 30 days', price: 63200, original: 79000,
     image: 'https://2.bp.blogspot.com/-YSRL7xmCD2Q/XQ8eHaJ9wkI/AAAAAAAAHtA/0-bVcL3HJmQ4eCCCJY8Sq9y0tGKoVw3IwCKgBGAs/w0/genshin-impact-uhdpaper.com-4K-1.jpg',
     imageFallback: 'https://techraptor.net/sites/default/files/styles/960_540/public/2020-10/Genshin%20Impact%20Mobile%20Downloads%20Main.jpg?itok=PeEXtt-Y',
     publisher: 'HoYoverse',
-    description: 'A Welkin Moon top-up for Genshin Impact. Account details would be requested by a real fulfilment provider.',
-    platform: 'Mobile · PC', delivery: 'Digital top-up', type: 'In-game item', tag: 'RPG'
+    description: 'Blessing of the Welkin Moon, a 30-day Genshin Impact purchase that grants daily Primogems and Genesis Crystals.',
+    platform: 'Mobile · PC · PlayStation', delivery: 'Digital top-up', type: '30-day in-game benefit', tag: 'RPG'
+  },
+  {
+    id: 'genshin-crystals', name: 'Genshin Impact · 980 Genesis Crystals', category: 'Top-up',
+    label: 'Genesis Crystals', price: 249000, original: 279000,
+    image: 'https://2.bp.blogspot.com/-YSRL7xmCD2Q/XQ8eHaJ9wkI/AAAAAAAAHtA/0-bVcL3HJmQ4eCCCJY8Sq9y0tGKoVw3IwCKgBGAs/w0/genshin-impact-uhdpaper.com-4K-1.jpg',
+    imageFallback: 'https://techraptor.net/sites/default/files/styles/960_540/public/2020-10/Genshin%20Impact%20Mobile%20Downloads%20Main.jpg?itok=PeEXtt-Y',
+    publisher: 'HoYoverse',
+    description: 'A Genesis Crystal package for Genshin Impact. Official top-up uses the player account details and server.',
+    platform: 'Mobile · PC · PlayStation', delivery: 'Digital top-up', type: 'Premium currency', tag: 'RPG'
+  },
+  {
+    id: 'free-fire-355', name: 'Free Fire · 355 Diamonds', category: 'Top-up',
+    label: 'Diamond top-up', price: 45045, original: 52000,
+    image: 'https://s2-ge.glbimg.com/6AwXhqKQFerYRShEf1bcnjXiulE%3D/1920x0/filters%3Aformat%28jpeg%29/https%3A/i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2021/8/D/qKfir5RNGkJ9oX8tWg6Q/free-fire-divulgacao-garena.jpg',
+    imageFallback: 'https://cdn.aplikasikreasi.id/MER_01KPA2MRK10T1THC9V1HP6WDW1/1776716634862_cb72dO_3213213.jpg',
+    publisher: 'Garena',
+    description: 'A Free Fire Diamonds package. Official top-up asks for the Free Fire Player ID.',
+    platform: 'Mobile', delivery: 'Digital top-up', type: 'In-game currency', tag: 'Battle Royale'
+  },
+  {
+    id: 'free-fire-1450', name: 'Free Fire · 1,450 Diamonds', category: 'Top-up',
+    label: 'Diamond top-up', price: 180180, original: 205000,
+    image: 'https://s2-ge.glbimg.com/6AwXhqKQFerYRShEf1bcnjXiulE%3D/1920x0/filters%3Aformat%28jpeg%29/https%3A/i.s3.glbimg.com/v1/AUTH_bc8228b6673f488aa253bbcb03c80ec5/internal_photos/bs/2021/8/D/qKfir5RNGkJ9oX8tWg6Q/free-fire-divulgacao-garena.jpg',
+    imageFallback: 'https://cdn.aplikasikreasi.id/MER_01KPA2MRK10T1THC9V1HP6WDW1/1776716634862_cb72dO_3213213.jpg',
+    publisher: 'Garena',
+    description: 'A larger Free Fire Diamonds package. Official top-up asks for the Free Fire Player ID.',
+    platform: 'Mobile', delivery: 'Digital top-up', type: 'In-game currency', tag: 'Battle Royale'
+  },
+  {
+    id: 'pubgm-300', name: 'PUBG Mobile · 300 UC', category: 'Top-up',
+    label: 'UC top-up', price: 81000, original: 85000,
+    image: 'https://vexagame.com/_next/image?q=75&url=https%3A%2F%2Fcdn.vexagame.com%2Fproduction%2Fimages%2FBlog%2F74b8d0ff9-61178178-e5cb-4e32-b893-95d8496b3400.jpg&w=1200',
+    imageFallback: 'https://cdn.midasbuy.com/images/logo.392cbb01.png',
+    publisher: 'Tencent Games',
+    description: 'A PUBG Mobile Unknown Cash bundle. Midasbuy is Tencent’s official recharge store; the real flow uses a Player ID.',
+    platform: 'Mobile', delivery: 'Digital top-up', type: 'In-game currency', tag: 'Battle Royale'
+  },
+  {
+    id: 'pubgm-1500', name: 'PUBG Mobile · 1,500 UC', category: 'Top-up',
+    label: 'UC top-up', price: 405000, original: 425000,
+    image: 'https://vexagame.com/_next/image?q=75&url=https%3A%2F%2Fcdn.vexagame.com%2Fproduction%2Fimages%2FBlog%2F74b8d0ff9-61178178-e5cb-4e32-b893-95d8496b3400.jpg&w=1200',
+    imageFallback: 'https://cdn.midasbuy.com/images/logo.392cbb01.png',
+    publisher: 'Tencent Games',
+    description: 'A larger PUBG Mobile Unknown Cash bundle. Midasbuy is Tencent’s official recharge store; the real flow uses a Player ID.',
+    platform: 'Mobile', delivery: 'Digital top-up', type: 'In-game currency', tag: 'Battle Royale'
+  },
+  {
+    id: 'osu-supporter-1m', name: 'osu!supporter tag · 1 month', category: 'Top-up',
+    label: 'Supporter perk', price: 35000, original: 40000,
+    image: 'https://i.ppy.sh/a32af4b09f3ac0f6c79809e33469e04fc85a197a/68747470733a2f2f6f73752e7070792e73682f77696b692f696d616765732f436c69656e742f496e746572666163652f436f6f6b69652f696d672f323031344032782e706e67',
+    imageFallback: 'https://osu.ppy.sh/images/layout/osu-logo.png',
+    publisher: 'ppy · osu!',
+    description: 'A one-month osu!supporter tag. This is a one-time, non-recurring purchase, not an automatically renewing subscription.',
+    platform: 'osu! account', delivery: 'Account perk', type: 'Non-recurring supporter tag', tag: 'Rhythm'
+  },
+  {
+    id: 'osu-supporter-12m', name: 'osu!supporter tag · 12 months', category: 'Top-up',
+    label: 'Supporter perk', price: 350000, original: 399000,
+    image: 'https://i.ppy.sh/a32af4b09f3ac0f6c79809e33469e04fc85a197a/68747470733a2f2f6f73752e7070792e73682f77696b692f696d616765732f436c69656e742f496e746572666163652f436f6f6b69652f696d672f323031344032782e706e67',
+    imageFallback: 'https://osu.ppy.sh/images/layout/osu-logo.png',
+    publisher: 'ppy · osu!',
+    description: 'A 12-month osu!supporter tag. This is a one-time, non-recurring purchase, not an automatically renewing subscription.',
+    platform: 'osu! account', delivery: 'Account perk', type: 'Non-recurring supporter tag', tag: 'Rhythm'
+  },
+  {
+    id: 'cs2-prime', name: 'Counter-Strike 2 · Prime Status Upgrade', category: 'Top-up',
+    label: 'Account upgrade', price: 249000, original: 279000,
+    image: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/162664aa5da85f418105350c5d67ca565f6c3713/header.jpg?t=1784564069',
+    imageFallback: 'https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg',
+    publisher: 'Valve',
+    description: 'Counter-Strike 2 is free to play. This listing is the optional Prime Status account upgrade, not a game purchase.',
+    platform: 'PC · Steam', delivery: 'Account upgrade', type: 'Prime Status', tag: 'Competitive FPS'
+  },
+  {
+    id: 'hsr-330', name: 'Honkai: Star Rail · 330 Oneiric Shards', category: 'Top-up',
+    label: 'Oneiric Shards', price: 78300, original: 90500,
+    image: 'https://fastcdn.hoyoverse.com/content-v2/hkrpg/127373/49c48419e93934e116d67a60bee4f26b_842314317669613905.jpg',
+    imageFallback: 'https://fastcdn.hoyoverse.com/content-v2/hkrpg/127373/49c48419e93934e116d67a60bee4f26b_842314317669613905.jpg',
+    publisher: 'HoYoverse',
+    description: 'A premium Oneiric Shard package for Honkai: Star Rail. The real top-up uses the account UID and server.',
+    platform: 'Mobile · PC · PlayStation', delivery: 'Digital top-up', type: 'Premium currency', tag: 'Turn-based RPG'
+  },
+  {
+    id: 'wuwa-300', name: 'Wuthering Waves · 300 Lunites', category: 'Top-up',
+    label: 'Lunite top-up', price: 75000, original: 85000,
+    image: 'https://cdn-media.sforum.vn/storage/app/media/Bookgrinder2/wuthering-waves-vu-khi-5-sao-free-1.jpg',
+    imageFallback: 'https://cdn-media.sforum.vn/storage/app/media/Bookgrinder2/wuthering-waves-vu-khi-5-sao-free-1.jpg',
+    publisher: 'Kuro Games',
+    description: 'A Lunite package for Wuthering Waves. Kuro’s SEA payment notice identifies Midasbuy as the authorized platform for the SEA server.',
+    platform: 'Mobile · PC', delivery: 'Digital top-up', type: 'Premium currency', tag: 'Action RPG'
+  },
+  {
+    id: 'hok-400', name: 'Honor of Kings · 400 Tokens', category: 'Top-up',
+    label: 'Token top-up', price: 93000, original: 105000,
+    image: 'https://cdnmedia.webthethao.vn/uploads/2023-03-03/vuong-gia-vinh-dieu-quoc-te.jpg',
+    imageFallback: 'https://cdnmedia.webthethao.vn/uploads/2023-03-03/vuong-gia-vinh-dieu-quoc-te.jpg',
+    publisher: 'Level Infinite · TiMi Studio',
+    description: 'An Honor of Kings Tokens voucher for passes and premium in-game content.',
+    platform: 'Mobile', delivery: 'Voucher code', type: 'In-game currency', tag: 'MOBA'
+  },
+
+  // GAMING SUBSCRIPTIONS
+  {
+    id: 'xbox', name: 'Xbox Game Pass Ultimate · 3 months', category: 'Subscriptions',
+    label: 'Subscription · 3 months', price: 540000, original: 600000,
+    image: 'https://cs17.pikabu.ru/s/2026/04/07/00/vfquxvcg_lg.png',
+    imageFallback: 'https://www.videogameschronicle.com/files/2021/06/Xbox-Game-Pass-PC-Family_Key-Art-1440x810.jpg',
+    publisher: 'Xbox',
+    description: 'A three-month Xbox Game Pass Ultimate membership demo listing. Plan benefits and library availability depend on region and current tier.',
+    platform: 'Xbox · PC', delivery: 'Subscription code', type: '3-month subscription', tag: 'Game library'
+  },
+  {
+    id: 'pc-game-pass', name: 'PC Game Pass · 3 months', category: 'Subscriptions',
+    label: 'Subscription · 3 months', price: 390000, original: 450000,
+    image: 'https://www.videogameschronicle.com/files/2021/06/Xbox-Game-Pass-PC-Family_Key-Art-1440x810.jpg',
+    imageFallback: 'https://cs17.pikabu.ru/s/2026/04/07/00/vfquxvcg_lg.png',
+    publisher: 'Xbox',
+    description: 'A three-month PC Game Pass membership demo listing for a rotating PC game library.',
+    platform: 'PC · Xbox app', delivery: 'Subscription code', type: '3-month subscription', tag: 'Game library'
+  },
+  {
+    id: 'ea-play', name: 'EA Play · 1 month', category: 'Subscriptions',
+    label: 'Subscription · 1 month', price: 85000, original: 99000,
+    image: 'https://d1lss44hh2trtw.cloudfront.net/assets/article/2020/08/31/ea-play-steam_feature.jpg',
+    imageFallback: 'https://www.ea.com/ea-play',
+    publisher: 'Electronic Arts',
+    description: 'EA Play offers a library of EA titles, selected game trials, member rewards, and a discount on EA digital purchases. Demo membership only.',
+    platform: 'PC · Xbox · PlayStation', delivery: 'Subscription code', type: '1-month subscription', tag: 'Game library'
+  },
+  {
+    id: 'ea-play-pro', name: 'EA Play Pro · 1 month', category: 'Subscriptions',
+    label: 'Subscription · 1 month', price: 239000, original: 269000,
+    image: 'https://d1lss44hh2trtw.cloudfront.net/assets/article/2020/08/31/ea-play-steam_feature.jpg',
+    imageFallback: 'https://www.ea.com/ea-play',
+    publisher: 'Electronic Arts',
+    description: 'EA Play Pro is a premium EA membership with access to premium editions of selected titles and additional rewards. Availability varies by platform and region.',
+    platform: 'PC · EA app', delivery: 'Subscription code', type: '1-month subscription', tag: 'Premium library'
+  },
+  {
+    id: 'ubisoft-plus', name: 'Ubisoft+ Premium · 1 month', category: 'Subscriptions',
+    label: 'Subscription · 1 month', price: 249000, original: 279000,
+    image: 'https://store.ubisoft.com/on/demandware.static/-/Library-Sites-shared-library-web/default/dw78fb76da/ubisoftPlusRevampPages/hero-premium-mobile.jpg',
+    imageFallback: 'https://store.ubisoft.com/on/demandware.static/-/Library-Sites-shared-library-web/default/dw78fb76da/ubisoftPlusRevampPages/hero-premium-mobile.jpg',
+    publisher: 'Ubisoft',
+    description: 'Ubisoft+ Premium provides access to a catalogue of Ubisoft games, premium editions, and other membership benefits while active.',
+    platform: 'PC · Ubisoft Connect', delivery: 'Subscription activation', type: '1-month subscription', tag: 'Game library'
+  },
+  {
+    id: 'ps-plus-essential', name: 'PlayStation Plus Essential · 12 months', category: 'Subscriptions',
+    label: 'Subscription · 12 months', price: 1010000, original: 1120000,
+    image: 'https://es.kotaku.com/app/uploads/2026/03/Diseno-sin-titulo-2026-03-27T080649.393.jpg',
+    imageFallback: 'https://www.playstation.com/en-id/ps-plus/',
+    publisher: 'Sony Interactive Entertainment',
+    description: 'PlayStation Plus Essential membership for monthly games, online multiplayer, cloud storage, and member discounts.',
+    platform: 'PlayStation · Indonesia', delivery: 'Subscription voucher', type: '12-month subscription', tag: 'Console membership'
+  },
+  {
+    id: 'ps-plus-extra', name: 'PlayStation Plus Extra · 12 months', category: 'Subscriptions',
+    label: 'Subscription · 12 months', price: 1710000, original: 1850000,
+    image: 'https://es.kotaku.com/app/uploads/2026/03/Diseno-sin-titulo-2026-03-27T080649.393.jpg',
+    imageFallback: 'https://www.playstation.com/en-id/ps-plus/',
+    publisher: 'Sony Interactive Entertainment',
+    description: 'PlayStation Plus Extra includes the Essential benefits plus access to a rotating Game Catalog.',
+    platform: 'PlayStation · Indonesia', delivery: 'Subscription voucher', type: '12-month subscription', tag: 'Game catalogue'
+  },
+  {
+    id: 'ps-plus-deluxe', name: 'PlayStation Plus Deluxe · 12 months', category: 'Subscriptions',
+    label: 'Subscription · 12 months', price: 1990000, original: 2190000,
+    image: 'https://es.kotaku.com/app/uploads/2026/03/Diseno-sin-titulo-2026-03-27T080649.393.jpg',
+    imageFallback: 'https://www.playstation.com/en-id/ps-plus/',
+    publisher: 'Sony Interactive Entertainment',
+    description: 'PlayStation Plus Deluxe is the top membership tier offered in Indonesia, adding classics and game trials to the lower-tier benefits.',
+    platform: 'PlayStation · Indonesia', delivery: 'Subscription voucher', type: '12-month subscription', tag: 'Premium membership'
+  },
+  {
+    id: 'nintendo-switch-online', name: 'Nintendo Switch Online · 12 months', category: 'Subscriptions',
+    label: 'Subscription · 12 months', price: 329000, original: 369000,
+    image: 'https://www.nintendo.com/sg/nintendo-switch-online/sns.png',
+    imageFallback: 'https://s.yimg.com/ny/api/res/1.2/HmrGdefDp5ZzDSh7gkb6eQ--/YXBwaWQ9aGlnaGxhbmRlcjt3PTk2MDtoPTU1Nw--/https%3A/o.aolcdn.com/hss/storage/midas/351e68eddd07a543ad4a1f312a50178a/205488885/nsodims.jpg',
+    publisher: 'Nintendo',
+    description: 'A 12-month Nintendo Switch Online membership for online play and the included classic-game libraries. Plan benefits depend on membership tier.',
+    platform: 'Nintendo Switch', delivery: 'Subscription code', type: '12-month subscription', tag: 'Console membership'
   },
 ];
 
@@ -271,13 +575,14 @@ function ArtCrop({ product, className = '' }) {
   />;
 }
 function ProductCard({ product, onClick, featured = false }) {
+  const hasDiscount = Number(product.original) > Number(product.price);
   return <button className={'product-card ' + (featured ? 'featured-product-card' : '')} onClick={onClick}>
     <ArtCrop product={product} className="product-card-art" />
     <div className="product-card-copy">
-      <div className="product-card-meta"><span>{product.label}</span><span className="discount-badge">-{Math.round((1 - product.price / product.original) * 100)}%</span></div>
+      <div className="product-card-meta"><span>{product.label}</span>{hasDiscount && <span className="discount-badge">-{Math.round((1 - product.price / product.original) * 100)}%</span>}</div>
       <strong>{product.name}</strong>
-      <div className="product-card-price">{money(product.price)} <del>{money(product.original)}</del></div>
-      <span className="save-copy">Save {money(product.original - product.price)}</span>
+      <div className="product-card-price">{money(product.price)} {hasDiscount && <del>{money(product.original)}</del>}</div>
+      {hasDiscount && <span className="save-copy">Save {money(product.original - product.price)}</span>}
     </div>
   </button>;
 }
@@ -609,6 +914,7 @@ function App() {
   } else if (screen === 'deals') {
     view = <Page title="XPay Deals" subtitle="Exclusive discounts when you pay with XPay." go={go} active="deals" action={<span className="header-discount">UP TO<br /><b>40% OFF</b></span>}>
       <section className="catalog-savings"><div><span>Your XPay savings</span><strong>{money(180000)}</strong><small>saved across 6 purchases</small></div><b>40%<small>OFF</small></b></section>
+      <p className="catalog-demo-note">Prototype catalogue · Displayed prices are illustrative demo prices. No real top-up, game key, or subscription is fulfilled.</p>
       <div className="catalog-tools">
         <label className="search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search games, top-ups, DLC..." aria-label="Search products" />{search && <button onClick={() => setSearch('')} aria-label="Clear search">×</button>}</label>
         <div className="category-row">{CATEGORIES.map((item) => <button key={item} className={category === item ? 'selected' : ''} onClick={() => setCategory(item)}>{item}</button>)}</div>
