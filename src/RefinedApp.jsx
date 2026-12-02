@@ -167,7 +167,7 @@ function DesktopAuth({ screen, fields, update, go, login, register, verifyOtp, a
   </div>;
 }
 
-function DesktopDashboard({ go, userName, transactions, monthlyCap, totalUsed, nextPayment, formattedDate, points, setCategory }) {
+function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, formattedDate, points, setCategory, onChooseProduct }) {
   return <Page title={'Welcome back, ' + userName} subtitle="Here’s what’s happening with your XPay account." go={go} active="home" action={<button className="dashboard-notify" onClick={() => go('notifications')}>♧ <span>Notifications</span></button>}>
     <div className="desktop-dashboard">
       <section className="dashboard-welcome">
@@ -183,7 +183,7 @@ function DesktopDashboard({ go, userName, transactions, monthlyCap, totalUsed, n
         {[['Games','♧','Games'],['Top-up','＋','Top-up'],['DLC & Items','◇','DLC & Items'],['Subscriptions','▣','Subscriptions']].map(([label,icon,category]) => <button key={label} onClick={() => {setCategory(category);go('deals');}}><span>{icon}</span><b>{label}</b><small>Explore {label.toLowerCase()}</small></button>)}
       </div></section>
       <div className="dashboard-lower-grid">
-        <section className="dashboard-products"><div className="desktop-section-heading"><div><span>CURATED FOR YOU</span><h2>Popular deals</h2></div><button onClick={() => go('deals')}>See all →</button></div><div className="dashboard-product-grid">{PRODUCTS.slice(0,4).map((product) => <ProductCard key={product.id} product={product} onClick={() => go('product', product)} />)}</div></section>
+        <section className="dashboard-products"><div className="desktop-section-heading"><div><span>CURATED FOR YOU</span><h2>Popular deals</h2></div><button onClick={() => go('deals')}>See all →</button></div><div className="dashboard-product-grid">{PRODUCTS.slice(0,4).map((product) => <ProductCard key={product.id} product={product} onClick={() => onChooseProduct(product)} />)}</div></section>
         <aside className="dashboard-side-column">
           <section className="dashboard-side-card"><div className="desktop-section-heading"><div><span>PAYMENT OVERVIEW</span><h2>Next payments</h2></div><button onClick={() => go('transactions')}>See all</button></div>
             {transactions.length ? transactions.slice(0,3).map((item) => <button className="dashboard-payment-row" key={item.id} onClick={() => go('transactions')}><span className="payment-row-icon">◈</span><span><b>{item.productName}</b><small>{item.tenor} monthly installments</small></span><strong>{money(item.monthly)}</strong></button>) : <div className="dashboard-empty"><span>▤</span><b>No payments yet</b><small>Your demo installment plans will appear here.</small><button onClick={() => go('deals')}>Explore deals</button></div>}
@@ -265,6 +265,7 @@ function AuthImage({ screen, fields, update, go, login, register, verifyOtp, acc
 
 function App() {
   const [screen, setScreen] = useState(() => window.location.hash.replace('#', '') || (!supabase && readStore('xpay_session', null) ? 'home' : 'login'));
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 900px)').matches);
   const [user, setUser] = useState(() => supabase ? null : readStore('xpay_session', null));
   const [profile, setProfile] = useState(null);
   const [transactions, setTransactions] = useState(() => {
@@ -310,6 +311,14 @@ function App() {
   const update = (key, value) => setFields((old) => ({ ...old, [key]: value }));
   const userName = profile?.full_name || user?.name || 'Gamer';
   const isGuest = !user || user.mode === 'guest';
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 900px)');
+    const updateViewport = (event) => setIsDesktop(event.matches);
+    setIsDesktop(media.matches);
+    media.addEventListener('change', updateViewport);
+    return () => media.removeEventListener('change', updateViewport);
+  }, []);
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -514,22 +523,26 @@ function App() {
   let view = null;
 
   if (['login', 'register', 'terms', 'otp-method', 'otp-verify'].includes(screen)) {
-    view = <AuthImage screen={screen} fields={fields} update={update} go={go} login={login} register={register} verifyOtp={verifyOtp} acceptedTerms={acceptedTerms} setAcceptedTerms={setAcceptedTerms} notify={notify} busy={busy} />;
+    view = isDesktop
+      ? <DesktopAuth screen={screen} fields={fields} update={update} go={go} login={login} register={register} verifyOtp={verifyOtp} acceptedTerms={acceptedTerms} setAcceptedTerms={setAcceptedTerms} notify={notify} busy={busy} />
+      : <AuthImage screen={screen} fields={fields} update={update} go={go} login={login} register={register} verifyOtp={verifyOtp} acceptedTerms={acceptedTerms} setAcceptedTerms={setAcceptedTerms} notify={notify} busy={busy} />;
   } else if (screen === 'home') {
-    view = <OriginalScreen screen="home" nav footerHotspots={homeFooter} hotspots={[
-      { x: 262, y: 94, w: 33, h: 48, label: 'Payment calendar', onClick: () => go('calendar') },
-      { x: 306, y: 94, w: 35, h: 48, label: 'Notifications', onClick: () => go('notifications') },
-      { x: 347, y: 94, w: 40, h: 48, label: 'Profile', onClick: () => go('profile') },
-      { x: 20, y: 258, w: 362, h: 180, label: 'Spending limit details', onClick: () => go('spending') },
-      { x: 20, y: 454, w: 362, h: 125, label: 'Upcoming payments', onClick: () => go('transactions') },
-      { x: 20, y: 593, w: 87, h: 84, label: 'Browse games', onClick: () => { setCategory('Games'); go('deals'); } },
-      { x: 108, y: 593, w: 93, h: 84, label: 'Browse top-ups', onClick: () => { setCategory('Top-up'); go('deals'); } },
-      { x: 203, y: 593, w: 94, h: 84, label: 'Browse DLC and items', onClick: () => { setCategory('DLC & Items'); go('deals'); } },
-      { x: 300, y: 593, w: 92, h: 84, label: 'Browse subscriptions', onClick: () => { setCategory('Subscriptions'); go('deals'); } },
-      { x: 20, y: 812, w: 362, h: 130, label: 'See all upcoming payments', onClick: () => go('transactions') },
-      { x: 20, y: 947, w: 362, h: 162, label: 'Explore XP rewards', onClick: () => go('rewards') },
-      { x: 20, y: 1130, w: 362, h: 165, label: 'Manage spending reminder', onClick: () => go('spending') },
-    ]} extra={<div className="dynamic-greeting">Hey, {userName}!</div>} />;
+    view = isDesktop
+      ? <DesktopDashboard go={go} userName={userName} transactions={transactions} totalUsed={totalUsed} nextPayment={nextPayment} formattedDate={formattedDate} points={points} setCategory={setCategory} onChooseProduct={chooseProduct} />
+      : <OriginalScreen screen="home" nav footerHotspots={homeFooter} hotspots={[
+        { x: 262, y: 94, w: 33, h: 48, label: 'Payment calendar', onClick: () => go('calendar') },
+        { x: 306, y: 94, w: 35, h: 48, label: 'Notifications', onClick: () => go('notifications') },
+        { x: 347, y: 94, w: 40, h: 48, label: 'Profile', onClick: () => go('profile') },
+        { x: 20, y: 258, w: 362, h: 180, label: 'Spending limit details', onClick: () => go('spending') },
+        { x: 20, y: 454, w: 362, h: 125, label: 'Upcoming payments', onClick: () => go('transactions') },
+        { x: 20, y: 593, w: 87, h: 84, label: 'Browse games', onClick: () => { setCategory('Games'); go('deals'); } },
+        { x: 108, y: 593, w: 93, h: 84, label: 'Browse top-ups', onClick: () => { setCategory('Top-up'); go('deals'); } },
+        { x: 203, y: 593, w: 94, h: 84, label: 'Browse DLC and items', onClick: () => { setCategory('DLC & Items'); go('deals'); } },
+        { x: 300, y: 593, w: 92, h: 84, label: 'Browse subscriptions', onClick: () => { setCategory('Subscriptions'); go('deals'); } },
+        { x: 20, y: 812, w: 362, h: 130, label: 'See all upcoming payments', onClick: () => go('transactions') },
+        { x: 20, y: 947, w: 362, h: 162, label: 'Explore XP rewards', onClick: () => go('rewards') },
+        { x: 20, y: 1130, w: 362, h: 165, label: 'Manage spending reminder', onClick: () => go('spending') },
+      ]} extra={<div className="dynamic-greeting">Hey, {userName}!</div>} />;
   } else if (screen === 'deals') {
     view = <Page title="XPay Deals" subtitle="Exclusive discounts when you pay with XPay." go={go} active="deals" action={<span className="header-discount">UP TO<br /><b>40% OFF</b></span>}>
       <section className="catalog-savings"><div><span>Your XPay savings</span><strong>{money(180000)}</strong><small>saved across 6 purchases</small></div><b>40%<small>OFF</small></b></section>
