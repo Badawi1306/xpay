@@ -1,12 +1,11 @@
 {
-  "name": "xpay-bootstrap",
+  "name": "xpay-web",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "unpack": "node scripts/unpack-source.mjs",
-    "dev": "npm run unpack && vite --host 0.0.0.0",
-    "build": "npm run unpack && vite build",
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
