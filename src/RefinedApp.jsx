@@ -525,7 +525,7 @@ function DesktopSidebar({ active, go }) {
     { id: 'home', icon: '⌂', label: 'Overview' },
     { id: 'deals', icon: '◈', label: 'Explore games' },
     { id: 'transactions', icon: '▤', label: 'My activity' },
-    { id: 'calendar', icon: '▦', label: 'Payment calendar' },
+    { id: 'calendar', icon: '▦', label: 'Installments' },
   ];
   const account = [
     { id: 'profile', icon: '◉', label: 'My profile' },
@@ -630,7 +630,7 @@ function DesktopAuth({ screen, fields, update, go, login, register, verifyOtp, a
   </div>;
 }
 
-function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, formattedDate, points, setCategory, onChooseProduct }) {
+function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, upcomingInstallments, formattedDate, points, setCategory, onChooseProduct }) {
   return <Page title={'Welcome back, ' + userName} subtitle="Here’s what’s happening with your XPay account." go={go} active="home" action={<button className="dashboard-notify" onClick={() => go('notifications')}>♧ <span>Notifications</span></button>}>
     <div className="desktop-dashboard">
       <section className="dashboard-welcome">
@@ -649,7 +649,7 @@ function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, 
         <section className="dashboard-products"><div className="desktop-section-heading"><div><span>CURATED FOR YOU</span><h2>Popular deals</h2></div><button onClick={() => go('deals')}>See all →</button></div><div className="dashboard-product-grid">{PRODUCTS.slice(0,4).map((product) => <ProductCard key={product.id} product={product} onClick={() => onChooseProduct(product)} />)}</div></section>
         <aside className="dashboard-side-column">
           <section className="dashboard-side-card"><div className="desktop-section-heading"><div><span>PAYMENT OVERVIEW</span><h2>Next payments</h2></div><button onClick={() => go('transactions')}>See all</button></div>
-            {transactions.length ? transactions.slice(0,3).map((item) => <button className="dashboard-payment-row" key={item.id} onClick={() => go('transactions')}><span className="payment-row-icon">◈</span><span><b>{item.productName}</b><small>{item.tenor} monthly installments</small></span><strong>{money(item.monthly)}</strong></button>) : <div className="dashboard-empty"><span>▤</span><b>No payments yet</b><small>Your demo installment plans will appear here.</small><button onClick={() => go('deals')}>Explore deals</button></div>}
+            {upcomingInstallments?.length ? upcomingInstallments.slice(0,3).map((item) => <button className="dashboard-payment-row" key={item.id} onClick={() => go('calendar')}><span className="payment-row-icon">◈</span><span><b>{item.product}</b><small>Installment {item.sequence} · Due {displayDateOnly(item.dueDate)}</small></span><strong>{money(item.amount)}</strong></button>) : <div className="dashboard-empty"><span>▤</span><b>No payments due</b><small>Your upcoming monthly installments will appear here.</small><button onClick={() => go('deals')}>Explore deals</button></div>}
           </section>
           <section className="dashboard-rewards-card"><span>YOUR XP REWARDS</span><strong>{points.toLocaleString('id-ID')} XP</strong><p>Every demo purchase brings you closer to your next milestone.</p><button onClick={() => go('rewards')}>View rewards →</button></section>
         </aside>
@@ -1009,6 +1009,8 @@ function App() {
 
   function beginInstallmentPayment(installment) {
     const item = { ...installment, status: getInstallmentStatus(installment) };
+    const parentTransaction = transactions.find((transaction) => transaction.dbId === item.transactionId || transaction.id === item.transactionId || transaction.id === item.transactionCode);
+    if (parentTransaction) setSelectedTransaction(parentTransaction);
     if (item.status === 'paid') return notify('This installment is already marked as paid.');
     setSelectedInstallment(item);
     setSelectedPaymentMethod(null);
@@ -1121,7 +1123,7 @@ function App() {
       : <AuthImage screen={screen} fields={fields} update={update} go={go} login={login} register={register} verifyOtp={verifyOtp} acceptedTerms={acceptedTerms} setAcceptedTerms={setAcceptedTerms} notify={notify} busy={busy} />;
   } else if (screen === 'home') {
     view = isDesktop
-      ? <DesktopDashboard go={go} userName={userName} transactions={transactions} totalUsed={totalUsed} nextPayment={nextPayment} formattedDate={formattedDate} points={points} setCategory={setCategory} onChooseProduct={chooseProduct} />
+      ? <DesktopDashboard go={go} userName={userName} transactions={transactions} totalUsed={totalUsed} nextPayment={nextPayment} upcomingInstallments={enrichedInstallments.filter((item) => item.status !== 'paid').sort((a,b) => a.due - b.due)} formattedDate={formattedDate} points={points} setCategory={setCategory} onChooseProduct={chooseProduct} />
       : <OriginalScreen screen="home" nav footerHotspots={homeFooter} hotspots={[
         { x: 262, y: 94, w: 33, h: 48, label: 'Payment calendar', onClick: () => go('calendar') },
         { x: 306, y: 94, w: 35, h: 48, label: 'Notifications', onClick: () => go('notifications') },
