@@ -631,34 +631,142 @@ function DesktopAuth({ screen, fields, update, go, login, register, verifyOtp, a
 }
 
 function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, upcomingInstallments, formattedDate, points, setCategory, onChooseProduct }) {
-  return <Page title={'Welcome back, ' + userName} subtitle="Here’s what’s happening with your XPay account." go={go} active="home" action={<button className="dashboard-notify" onClick={() => go('notifications')}>♧ <span>Notifications</span></button>}>
-    <div className="desktop-dashboard">
-      <section className="dashboard-welcome">
-        <div><span className="dashboard-eyebrow">YOUR GAMING WALLET</span><h2>Ready for your next gaming purchase?</h2><p>Explore exclusive deals and flexible demo installment plans.</p><button className="button button-primary" onClick={() => go('deals')}>Explore XPay deals <span>→</span></button></div>
-        <div className="dashboard-welcome-art"><img src="/brand/xpay-logo.webp" alt="XPay official logo" /><b>PLAY<br/>SMARTER.</b><small>XPAY PAYLATER</small></div>
+  const games = PRODUCTS.filter((product) => product.category === 'Games');
+  const topups = PRODUCTS.filter((product) => product.category === 'Top-up');
+  const subscriptions = PRODUCTS.filter((product) => product.category === 'Subscriptions');
+  const heroProduct = games.find((product) => product.id === 'black-myth-wukong') || games[0];
+  const spotlight = games.find((product) => product.id === 'elden-ring') || games[0];
+  const gamePicks = games.filter((product) => ['elden-ring','hades','cyberpunk','black-myth-wukong'].includes(product.id)).slice(0,4);
+  const topupPicks = topups.filter((product) => ['mlbb','valorant','genshin','free-fire-355'].includes(product.id)).slice(0,4);
+  const subscriptionPicks = subscriptions.slice(0,3);
+  const categoryCounts = [
+    { label: 'Games', icon: '✳', category: 'Games', count: games.length, number: '01', descriptor: 'Full games & premium editions' },
+    { label: 'Top-up', icon: '↗', category: 'Top-up', count: topups.length, number: '02', descriptor: 'Currency, points & perks' },
+    { label: 'DLC & Items', icon: '◇', category: 'DLC & Items', count: PRODUCTS.filter((product) => product.category === 'DLC & Items').length, number: '03', descriptor: 'Expansions & add-ons' },
+    { label: 'Subscriptions', icon: '∞', category: 'Subscriptions', count: subscriptions.length, number: '04', descriptor: 'Game libraries & memberships' },
+  ];
+  const image = (product, className, alt) => <img
+    className={className}
+    src={product?.image}
+    alt={alt || product?.name || 'XPay game artwork'}
+    loading="lazy"
+    decoding="async"
+    onError={(event) => {
+      if (product?.imageFallback && event.currentTarget.src !== product.imageFallback) event.currentTarget.src = product.imageFallback;
+    }}
+  />;
+  return <Page title={'Welcome back, ' + userName} subtitle="Your next gaming session starts here." go={go} active="home" action={<button className="dashboard-notify" onClick={() => go('notifications')}>♧ <span>Notifications</span></button>}>
+    <div className="desktop-home">
+      <section className="xpay-editorial-hero">
+        {image(heroProduct, 'editorial-hero-image', 'Black Myth Wukong featured game artwork')}
+        <div className="editorial-hero-shade" />
+        <div className="editorial-hero-content">
+          <span className="editorial-overline"><i /> THE GAMING WALLET, REIMAGINED</span>
+          <h1>Play more.<br/><em>Pay smarter.</em></h1>
+          <p>Your next favourite game is closer than you think. Discover games, top-ups, and subscriptions with flexible monthly payments.</p>
+          <div className="editorial-hero-actions">
+            <button className="editorial-primary-cta" onClick={() => go('deals')}>Explore the store <span>↗</span></button>
+            <button className="editorial-secondary-cta" onClick={() => go('calendar')}>Manage installments</button>
+          </div>
+          <div className="editorial-hero-caption"><span>01 / XPAY EXPERIENCE</span><span>GAMES · TOP-UP · MEMBERSHIPS</span></div>
+        </div>
+        <div className="editorial-hero-side">
+          <div className="hero-feature-card">
+            {image(spotlight, 'hero-feature-image')}
+            <div className="hero-feature-copy"><span>FEATURED PICK</span><b>{spotlight?.name}</b><small>From {money(spotlight?.price || 0)}</small><button onClick={() => spotlight && onChooseProduct(spotlight)}>Discover game <span>↗</span></button></div>
+          </div>
+          <div className="hero-floating-note"><span className="hero-floating-icon">↗</span><div><b>One place for every play</b><small>Browse. Choose. Split monthly.</small></div></div>
+        </div>
+        <div className="editorial-hero-index">XP<span>01</span></div>
       </section>
-      <section className="dashboard-stat-grid">
-        <article className="dashboard-stat"><span>AVAILABLE SPENDING LIMIT</span><strong>{money(Math.max(0, 2500000 - totalUsed))}</strong><small>Demo account limit · Rp2.500.000</small><div className="stat-progress"><i style={{width: Math.min(100, totalUsed / 2500000 * 100) + '%'}}/></div></article>
-        <article className="dashboard-stat"><span>UPCOMING INSTALLMENT</span><strong>{nextPayment ? money(nextPayment.amount) : 'Rp0'}</strong><small>{nextPayment ? 'Due ' + formattedDate(nextPayment.due) : 'No scheduled payments yet'}</small><button onClick={() => go('calendar')}>View payment calendar →</button></article>
-        <article className="dashboard-stat"><span>XP REWARDS BALANCE</span><strong>{points.toLocaleString('id-ID')} XP</strong><small>Keep exploring and collecting points</small><button onClick={() => go('rewards')}>Explore rewards →</button></article>
+
+      <section className="editorial-red-ribbon">
+        <div><span>XPAY PAYLATER</span><b>Your game library, on your terms.</b></div>
+        <div className="ribbon-separator" />
+        <p>Discover more, plan your payments, and keep every installment in view.</p>
+        <button onClick={() => go('deals')}>Find your next game <span>↗</span></button>
       </section>
-      <section className="desktop-categories"><div className="desktop-section-heading"><div><span>FIND YOUR NEXT PLAY</span><h2>Browse by category</h2></div><button onClick={() => go('deals')}>View all deals →</button></div><div className="desktop-category-grid">
-        {[['Games','♧','Games'],['Top-up','＋','Top-up'],['DLC & Items','◇','DLC & Items'],['Subscriptions','▣','Subscriptions']].map(([label,icon,category]) => <button key={label} onClick={() => {setCategory(category);go('deals');}}><span>{icon}</span><b>{label}</b><small>Explore {label.toLowerCase()}</small></button>)}
-      </div></section>
-      <div className="dashboard-lower-grid">
-        <section className="dashboard-products"><div className="desktop-section-heading"><div><span>CURATED FOR YOU</span><h2>Popular deals</h2></div><button onClick={() => go('deals')}>See all →</button></div><div className="dashboard-product-grid">{PRODUCTS.slice(0,4).map((product) => <ProductCard key={product.id} product={product} onClick={() => onChooseProduct(product)} />)}</div></section>
-        <aside className="dashboard-side-column">
-          <section className="dashboard-side-card"><div className="desktop-section-heading"><div><span>PAYMENT OVERVIEW</span><h2>Next payments</h2></div><button onClick={() => go('transactions')}>See all</button></div>
-            {upcomingInstallments?.length ? upcomingInstallments.slice(0,3).map((item) => <button className="dashboard-payment-row" key={item.id} onClick={() => go('calendar')}><span className="payment-row-icon">◈</span><span><b>{item.product}</b><small>Installment {item.sequence} · Due {displayDateOnly(item.dueDate)}</small></span><strong>{money(item.amount)}</strong></button>) : <div className="dashboard-empty"><span>▤</span><b>No payments due</b><small>Your upcoming monthly installments will appear here.</small><button onClick={() => go('deals')}>Explore deals</button></div>}
-          </section>
-          <section className="dashboard-rewards-card"><span>YOUR XP REWARDS</span><strong>{points.toLocaleString('id-ID')} XP</strong><p>Every demo purchase brings you closer to your next milestone.</p><button onClick={() => go('rewards')}>View rewards →</button></section>
-        </aside>
-      </div>
-      <p className="desktop-prototype-footnote">Demo environment. Spending limits, installments, rewards, and payment activity are simulated for the XPay academic prototype.</p>
+
+      <section className="editorial-category-section">
+        <div className="editorial-section-intro">
+          <span className="editorial-kicker">A WORLD OF PLAY</span>
+          <h2>What are you<br/><em>in the mood for?</em></h2>
+          <p>From full game releases to in-game currency and memberships, jump straight into what you need.</p>
+          <button className="editorial-text-link" onClick={() => go('deals')}>Explore the catalogue <span>↗</span></button>
+        </div>
+        <div className="editorial-category-grid">
+          {categoryCounts.map((item) => <button className={'editorial-category-tile category-' + item.category.toLowerCase().replace(/[^a-z]+/g,'-')} key={item.category} onClick={() => { setCategory(item.category); go('deals'); }}>
+            <span className="category-index">{item.number}</span><span className="category-glyph">{item.icon}</span>
+            <b>{item.label}</b><small>{item.descriptor}</small><span className="category-count">{item.count} items <i>↗</i></span>
+          </button>)}
+        </div>
+      </section>
+
+      <section className="editorial-featured-games">
+        <div className="editorial-section-heading">
+          <div><span className="editorial-kicker">HANDPICKED FOR YOUR NEXT SESSION</span><h2>Featured <em>games.</em></h2></div>
+          <button className="editorial-text-link" onClick={() => { setCategory('Games'); go('deals'); }}>View all games <span>↗</span></button>
+        </div>
+        <div className="editorial-game-grid">
+          {gamePicks.map((product, index) => <button className={'editorial-game-card editorial-game-card-' + (index + 1)} key={product.id} onClick={() => onChooseProduct(product)}>
+            {image(product, 'editorial-game-image')}
+            <span className="editorial-game-overlay" />
+            <span className="editorial-game-number">0{index + 1}</span>
+            <span className="editorial-game-info"><small>{product.tag} · {product.platform}</small><b>{product.name}</b><span>Explore title <i>↗</i></span></span>
+          </button>)}
+        </div>
+      </section>
+
+      <section className="editorial-benefits-band">
+        <div className="benefits-band-heading"><span className="editorial-kicker">THE XPAY WAY</span><h2>Big on games.<br/><em>Clear on payments.</em></h2><p>A simple way to keep every purchase and monthly installment organised.</p></div>
+        <div className="benefits-band-steps">
+          <article><span>01</span><b>Choose what you love</b><p>Find a game, top-up package, or gaming subscription in one catalogue.</p></article>
+          <article><span>02</span><b>Pick your plan</b><p>Review the available demo installment options before checkout.</p></article>
+          <article><span>03</span><b>Stay on top of it</b><p>Keep due dates, outstanding balances, and payment history together.</p></article>
+        </div>
+        <div className="benefits-band-stamp"><img src="/brand/xpay-logo.webp" alt="XPay logo"/><span>PAY LATER<br/>PLAY SMARTER</span></div>
+      </section>
+
+      <section className="editorial-topups-section">
+        <div className="editorial-section-heading">
+          <div><span className="editorial-kicker">KEEP YOUR GAME GOING</span><h2>Top-up <em>essentials.</em></h2></div>
+          <button className="editorial-text-link" onClick={() => { setCategory('Top-up'); go('deals'); }}>All top-ups <span>↗</span></button>
+        </div>
+        <div className="editorial-horizontal-products">{topupPicks.map((product) => <ProductCard key={product.id} product={product} onClick={() => onChooseProduct(product)} />)}</div>
+      </section>
+
+      <section className="editorial-membership-section">
+        <div className="membership-art">
+          {image(subscriptions[0], 'membership-art-image')}
+          <span className="membership-art-label">MORE PLAY<br/>LESS PAUSE.</span>
+        </div>
+        <div className="membership-copy">
+          <span className="editorial-kicker">STAY IN THE GAME</span><h2>Good games.<br/><em>Great memberships.</em></h2>
+          <p>Explore subscriptions for your console and PC library, all in one place.</p>
+          <div className="membership-list">{subscriptionPicks.map((product, index) => <button key={product.id} onClick={() => onChooseProduct(product)}><span>0{index + 1}</span><b>{product.name}</b><strong>{money(product.price)}</strong><i>↗</i></button>)}</div>
+          <button className="editorial-dark-cta" onClick={() => { setCategory('Subscriptions'); go('deals'); }}>Browse subscriptions <span>↗</span></button>
+        </div>
+      </section>
+
+      <section className="editorial-account-section">
+        <div className="account-intro"><span className="editorial-kicker">YOUR XPAY SPACE</span><h2>Your account,<br/><em>in control.</em></h2><p>A quick look at your demo wallet and monthly repayments.</p></div>
+        <div className="account-stat-cards">
+          <article><span>AVAILABLE SPENDING LIMIT</span><b>{money(Math.max(0, 2500000 - totalUsed))}</b><small>Demo account limit · Rp2.500.000</small><div className="stat-progress"><i style={{width: Math.min(100, totalUsed / 2500000 * 100) + '%'}}/></div></article>
+          <article><span>NEXT INSTALLMENT</span><b>{nextPayment ? money(nextPayment.amount) : 'Rp0'}</b><small>{nextPayment ? 'Due ' + formattedDate(nextPayment.due) : 'No upcoming payments'}</small><button onClick={() => go('calendar')}>View installments ↗</button></article>
+          <article><span>XP REWARDS BALANCE</span><b>{points.toLocaleString('id-ID')} XP</b><small>Keep exploring and collecting points</small><button onClick={() => go('rewards')}>Explore rewards ↗</button></article>
+        </div>
+        <aside className="account-upcoming-card"><div><span>UP NEXT</span><b>Monthly payments</b></div>{upcomingInstallments?.length ? upcomingInstallments.slice(0,2).map((item) => <button key={item.id} onClick={() => go('calendar')}><span>{item.sequence} / {item.product}</span><small>{displayDateOnly(item.dueDate)}</small><strong>{money(item.amount)}</strong></button>) : <p>No installments due yet. Explore the catalogue to get started.</p>}<button className="upcoming-all-link" onClick={() => go('calendar')}>Open installment centre ↗</button></aside>
+      </section>
+
+      <footer className="editorial-footer">
+        <div className="editorial-footer-brand"><img src="/brand/xpay-logo.webp" alt="XPay logo"/><span>XPAY<br/><small>PAY LATER, BUILT FOR GAMERS</small></span></div>
+        <p>More games. Smarter payments.<br/><small>Gaming purchases and demo installment tracking in one place.</small></p>
+        <div className="editorial-footer-links"><button onClick={() => go('deals')}>Explore store</button><button onClick={() => go('calendar')}>Installments</button><button onClick={() => go('help')}>Help center</button></div>
+        <small className="editorial-footer-note">Academic prototype · Demo payments only</small>
+      </footer>
     </div>
   </Page>;
 }
-
 
 function ArtCrop({ product, className = '' }) {
   return <img
