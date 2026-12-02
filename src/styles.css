@@ -1116,3 +1116,125 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     margin-right: 16px;
   }
 }
+
+
+/* Installment centre and demo repayment flow */
+.installment-center { max-width: 1100px; }
+.installment-overview-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.installment-overview-card { min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 17px; border: 1px solid #eceef2; border-radius: 15px; background: #fff; box-shadow: 0 4px 15px rgba(22,30,44,.04); }
+.installment-overview-card span { color: #818896; font-size: 9px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.installment-overview-card strong { color: #222b3a; font-size: clamp(18px, 2.5vw, 26px); line-height: 1.15; }
+.installment-overview-card .amount-overdue { color: #d52c3f; }
+.installment-overview-card small { color: #8b929f; font-size: 9px; }
+.installment-overview-main { border-color: #efd1d4; background: linear-gradient(135deg,#fff 0%,#fff5f6 100%); }
+.installment-payment-callout { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; border-radius: 17px; background: #222b3a; color: #fff; }
+.installment-payment-callout > div { min-width: 0; display: grid; gap: 5px; }
+.installment-payment-callout span { color: #c6ccd6; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.installment-payment-callout b { font-size: 25px; line-height: 1.15; }
+.installment-payment-callout small { overflow: hidden; color: #d1d5de; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.installment-payment-callout .button { width: auto; min-width: 120px; padding: 0 18px; }
+.installment-list-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 25px 0 12px; }
+.installment-list-heading > div { display: grid; gap: 4px; }
+.installment-list-heading span:first-child { color: #b17b7b; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.installment-list-heading h2 { margin: 0; color: #222b3a; font-size: 18px; }
+.installment-list-heading > span { color: #858c98; font-size: 10px; }
+.installment-filter-row { display: flex; gap: 7px; overflow-x: auto; margin-bottom: 12px; scrollbar-width: none; }
+.installment-filter-row button { flex: 0 0 auto; padding: 8px 13px; border: 1px solid #e3e5ea; border-radius: 999px; background: #fff; color: #626a78; font-size: 10px; font-weight: 700; cursor: pointer; }
+.installment-filter-row button.active { border-color: #ed263d; background: #ed263d; color: #fff; }
+.installment-list { display: grid; gap: 9px; }
+.installment-card { min-width: 0; display: flex; align-items: center; gap: 12px; padding: 13px; border: 1px solid #eceef2; border-radius: 15px; background: #fff; box-shadow: 0 4px 13px rgba(22,30,44,.035); }
+.installment-card-date { width: 45px; height: 48px; flex: 0 0 45px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; background: #fff0f1; color: #bd1f32; }
+.installment-card-date span { font-size: 17px; font-weight: 800; line-height: 1; }
+.installment-card-date small { margin-top: 4px; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+.installment-card-main { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.installment-card-main b { overflow: hidden; color: #222b3a; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.installment-card-main small { color: #858c98; font-size: 9px; line-height: 1.3; }
+.installment-card-end, .schedule-row-end { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: 0 0 auto; }
+.installment-card-end > strong, .schedule-row-end > strong { color: #222b3a; font-size: 12px; white-space: nowrap; }
+.installment-status { display: inline-flex; padding: 4px 7px; border-radius: 999px; background: #fff3dc; color: #956100; font-size: 8px; font-weight: 800; white-space: nowrap; }
+.installment-status.overdue { background: #ffebee; color: #b42335; }
+.installment-status.paid { background: #e3f7ed; color: #078454; }
+.mini-pay-button { padding: 6px 10px; border: 0; border-radius: 8px; background: #ed263d; color: #fff; font-size: 9px; font-weight: 800; cursor: pointer; }
+.installment-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.installment-section-heading h3 { margin: 20px 0 11px; font-size: 16px; }
+.installment-section-heading > span { color: #818896; font-size: 10px; }
+.schedule-row-payment { align-items: center; }
+.detail-balance { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.16); }
+.detail-balance span { color: #cbd1dc; font-size: 10px; }
+.detail-balance b { color: #fff; font-size: 14px; }
+.payment-method-content, .payment-instructions-content, .payment-success-content { width: 100%; max-width: 900px; margin: 0 auto; padding: 20px; }
+.payment-due-summary, .payment-instruction-summary { display: grid; gap: 6px; margin-bottom: 20px; padding: 19px; border-radius: 17px; background: #222b3a; color: #fff; }
+.payment-due-summary span, .payment-instruction-summary span { color: #cbd1dc; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.payment-due-summary b, .payment-instruction-summary strong { font-size: 27px; line-height: 1.1; }
+.payment-due-summary small, .payment-instruction-summary small { color: #d0d5de; font-size: 10px; }
+.payment-method-group { margin: 20px 0; }
+.payment-method-group h3 { margin: 0 0 10px; color: #222b3a; font-size: 14px; }
+.payment-method-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.payment-method-option { min-width: 0; min-height: 74px; display: flex; align-items: center; gap: 11px; padding: 12px; border: 1px solid #e8eaf0; border-radius: 14px; background: #fff; color: #222b3a; text-align: left; cursor: pointer; transition: border-color .15s ease, transform .15s ease; }
+.payment-method-option:hover { border-color: #e9a0a8; transform: translateY(-1px); }
+.payment-method-mark { width: 43px; height: 43px; flex: 0 0 43px; display: grid; place-items: center; border-radius: 12px; background: #f1f2f5; color: #394253; font-size: 11px; font-weight: 900; }
+.payment-method-mark.qris { background: #fff1f2; color: #c51e26; }
+.payment-method-option > span:nth-child(2) { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.payment-method-option b { color: #222b3a; font-size: 11px; line-height: 1.2; }
+.payment-method-option small { color: #858c98; font-size: 8px; line-height: 1.35; }
+.payment-method-option i { color: #8e95a2; font-size: 20px; font-style: normal; }
+.payment-instruction-method { display: flex; align-items: center; gap: 12px; margin: 16px 0; padding: 13px; border: 1px solid #e8eaf0; border-radius: 15px; background: #fff; }
+.payment-instruction-method > div { min-width: 0; flex: 1; display: grid; gap: 3px; }
+.payment-instruction-method small { color: #858c98; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.payment-instruction-method b { font-size: 12px; }
+.payment-instruction-method div > span { color: #858c98; font-size: 9px; }
+.payment-instruction-method > button { padding: 7px 10px; border: 1px solid #e4e6ec; border-radius: 9px; background: #fff; color: #bd1f32; font-size: 9px; font-weight: 800; cursor: pointer; }
+.demo-qr-panel, .demo-transfer-panel { display: flex; flex-direction: column; align-items: center; gap: 9px; margin: 18px auto; padding: 22px; border: 1px solid #eceef2; border-radius: 17px; background: #fff; text-align: center; }
+.demo-qr-pattern { width: 156px; height: 156px; display: grid; grid-template-columns: repeat(11,1fr); grid-template-rows: repeat(11,1fr); gap: 3px; padding: 7px; border: 5px solid #fff; outline: 1px solid #e4e6ec; background: #fff; }
+.demo-qr-pattern i { background: #f0f1f4; }
+.demo-qr-pattern i.dark { background: #222b3a; }
+.demo-qr-panel b, .demo-transfer-panel b { color: #222b3a; font-size: 13px; }
+.demo-qr-panel > span, .demo-transfer-panel small { max-width: 320px; color: #848b98; font-size: 9px; line-height: 1.45; }
+.demo-transfer-icon { width: 55px; height: 55px; display: grid; place-items: center; border-radius: 15px; background: #fff0f1; color: #bd1f32; font-size: 24px; }
+.demo-transfer-panel > span { color: #848b98; font-size: 8px; font-weight: 800; letter-spacing: .11em; }
+.demo-transfer-panel > strong { padding: 8px 12px; border-radius: 9px; background: #fff3dc; color: #946000; font-size: 11px; letter-spacing: .08em; }
+.payment-instruction-steps { margin: 20px 0; padding: 17px; border: 1px solid #eceef2; border-radius: 15px; background: #fff; }
+.payment-instruction-steps h3 { margin: 0 0 14px; font-size: 14px; }
+.payment-instruction-steps > div { display: flex; gap: 10px; align-items: flex-start; margin: 11px 0; }
+.payment-instruction-steps > div > span { width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; border-radius: 50%; background: #fff0f1; color: #bd1f32; font-size: 9px; font-weight: 800; }
+.payment-instruction-steps p { margin: 2px 0 0; color: #6e7785; font-size: 10px; line-height: 1.45; }
+.payment-instruction-actions { display: grid; gap: 9px; }
+.payment-success-content { max-width: 560px; padding-top: 36px; text-align: center; }
+.payment-success-content h2 { margin: 0; color: #222b3a; font-size: 23px; }
+.payment-success-content > p { margin: 8px 0 20px; color: #7e8694; font-size: 11px; }
+.payment-receipt { display: grid; gap: 0; margin: 20px 0; padding: 20px; border: 1px solid #e9ebf0; border-radius: 16px; background: #fff; text-align: left; }
+.payment-receipt > span { color: #b17b7b; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.payment-receipt > strong { margin: 9px 0 15px; color: #222b3a; font-size: 27px; }
+.payment-receipt > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #eff0f3; }
+.payment-receipt small { color: #7d8592; font-size: 9px; }
+.payment-receipt > div b { max-width: 65%; color: #222b3a; font-size: 10px; text-align: right; overflow-wrap: anywhere; }
+.payment-receipt .receipt-demo { margin-top: 9px; padding: 10px; border-radius: 9px; background: #fff7e8; color: #875b17; line-height: 1.45; }
+.payment-success-content .button + .button { margin-top: 9px; }
+
+@media (min-width: 900px) {
+  .payment-method-content, .payment-instructions-content { padding: 28px 34px 36px; }
+  .payment-due-summary { padding: 24px; }
+  .payment-method-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .payment-method-option { min-height: 82px; padding: 15px; }
+  .installment-overview-grid { gap: 15px; }
+  .installment-overview-card { padding: 20px; }
+  .installment-card { padding: 16px; }
+}
+@media (max-width: 560px) {
+  .installment-overview-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .installment-overview-main { grid-column: 1 / -1; }
+  .installment-overview-card { padding: 13px; }
+  .installment-overview-card strong { font-size: 20px; }
+  .installment-payment-callout { align-items: flex-start; flex-direction: column; padding: 16px; }
+  .installment-payment-callout .button { width: 100%; }
+  .installment-card { gap: 8px; padding: 10px; }
+  .installment-card-date { width: 38px; height: 44px; flex-basis: 38px; }
+  .installment-card-main b { white-space: normal; }
+  .installment-card-end > strong { font-size: 10px; }
+  .mini-pay-button { padding: 6px 8px; }
+  .payment-method-content, .payment-instructions-content, .payment-success-content { padding: 16px; }
+  .payment-method-grid { grid-template-columns: 1fr; }
+  .payment-method-option { min-height: 68px; }
+  .demo-qr-pattern { width: 144px; height: 144px; }
+  .payment-success-content { padding-top: 26px; }
+}
