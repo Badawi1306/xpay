@@ -1227,7 +1227,7 @@ function App() {
       <div className="profile-content"><section className="profile-card"><div className="avatar">{(userName || 'G').slice(0, 1).toUpperCase()}</div><div><small>XPAY ID · {String(user?.id || 'DEMO').slice(0, 10).toUpperCase()}</small><h2>{userName}</h2><p>{user?.email || 'Guest browsing'}</p></div><span className="profile-xp">{points.toLocaleString('id-ID')} XP</span></section>
         <h3>Account settings</h3>
         <button className="settings-row" onClick={() => go('security')}><span>♧</span><b>Security and PIN</b><i>›</i></button>
-        <button className="settings-row" onClick={() => go('payment-methods')}><span>▣</span><b>Payment methods</b><i>›</i></button>
+        <button className="settings-row" onClick={() => go('saved-payment-methods')}><span>▣</span><b>Saved demo methods</b><i>›</i></button>
         <button className="settings-row" onClick={() => go('notifications')}><span>♧</span><b>Reminders and notifications</b><i>›</i></button>
         <button className="settings-row" onClick={() => go('spending')}><span>◷</span><b>Spending limits</b><i>›</i></button>
         <button className="settings-row" onClick={() => go('rewards')}><span>✧</span><b>XP rewards</b><i>›</i></button>
@@ -1245,6 +1245,39 @@ function App() {
       </div>
     </Page>;
   } else if (screen === 'payment-methods') {
+    const groups = ['QR payment', 'Bank transfer', 'E-wallet'];
+    view = <Page title="Choose payment method" subtitle="Select how you want to settle this monthly installment." go={go} back="calendar" active="calendar">
+      <div className="payment-method-content">
+        <section className="payment-due-summary"><span>INSTALLMENT PAYMENT</span><b>{money(selectedInstallment?.amount || 0)}</b><small>{selectedInstallment?.productName || 'XPay purchase'} · Installment {selectedInstallment?.sequence || '-'}</small><small>Due {selectedInstallment ? displayDateOnly(selectedInstallment.dueDate) : '-'}</small></section>
+        {groups.map((group) => <section className="payment-method-group" key={group}><h3>{group}</h3><div className="payment-method-grid">{PAYMENT_METHODS.filter((method) => method.group === group).map((method) => <button key={method.id} className="payment-method-option" onClick={() => chooseInstallmentMethod(method)}><span className={'payment-method-mark ' + (method.tone || '')}>{method.mark}</span><span><b>{method.label}</b><small>{method.detail}</small></span><i>›</i></button>)}</div></section>)}
+        <p className="prototype-note">Demo only. These options preview the intended XPay payment experience. No real QRIS code or bank virtual account will be issued.</p>
+      </div>
+    </Page>;
+  } else if (screen === 'payment-instructions') {
+    const method = selectedPaymentMethod || PAYMENT_METHODS[0];
+    const isQris = method.id === 'qris';
+    const isEwallet = method.group === 'E-wallet';
+    view = <Page title="Payment instructions" subtitle="Review the demo payment details before confirming." go={go} back="payment-methods" active="calendar">
+      <div className="payment-instructions-content">
+        <section className="payment-instruction-summary"><span>PAYMENT AMOUNT</span><strong>{money(selectedInstallment?.amount || 0)}</strong><small>{selectedInstallment?.productName || 'XPay purchase'} · Installment {selectedInstallment?.sequence || '-'}</small></section>
+        <section className="payment-instruction-method"><span className="payment-method-mark">{method.mark}</span><div><small>SELECTED METHOD</small><b>{method.label}</b><span>{isQris ? 'QR payment' : isEwallet ? 'E-wallet payment' : 'Bank transfer'}</span></div><button onClick={() => go('payment-methods')}>Change</button></section>
+        {isQris ? <section className="demo-qr-panel"><div className="demo-qr-pattern" aria-hidden="true">{Array.from({length: 121}, (_, index) => <i key={index} className={(index * 7 + Math.floor(index / 11) * 3) % 5 < 2 || [0,1,2,3,4,5,11,16,22,27,33,38,44,49,55,56,57,58,59,60,66,71,77,82,88,93,99,100,101,102,103,104,110,115,116,117,118,119,120].includes(index) ? 'dark' : ''} />)}</div><b>QRIS preview</b><span>This is a visual placeholder, not a scannable QR code.</span></section>
+          : <section className="demo-transfer-panel"><div className="demo-transfer-icon">{isEwallet ? '◉' : '▤'}</div><span>{isEwallet ? 'E-WALLET PAYMENT PREVIEW' : 'VIRTUAL ACCOUNT PREVIEW'}</span><b>{method.label}</b><strong>DEMO ONLY</strong><small>No real virtual account number or payment request is generated in this prototype.</small></section>}
+        <section className="payment-instruction-steps"><h3>How this demo works</h3><div><span>1</span><p>Review the installment amount and selected payment channel.</p></div><div><span>2</span><p>Use the button below to simulate a successful payment.</p></div><div><span>3</span><p>XPay updates the installment to Paid and saves a demo receipt.</p></div></section>
+        <p className="prototype-note">Do not transfer money or scan anything for this screen. XPay is not connected to a payment gateway.</p>
+        <div className="payment-instruction-actions"><button className="button button-primary" onClick={completeInstallmentPayment} disabled={busy}>Simulate successful payment</button><button className="button button-quiet" onClick={() => go('calendar')}>Cancel payment</button></div>
+      </div>
+    </Page>;
+  } else if (screen === 'payment-success') {
+    const method = PAYMENT_METHODS.find((item) => item.id === selectedInstallment?.paymentMethod) || selectedPaymentMethod;
+    view = <Page title="Installment paid" subtitle="Your demo repayment has been recorded." go={go} back="calendar" active="calendar" noNav>
+      <div className="payment-success-content">
+        <div className="success-check">✓</div><h2>Installment paid!</h2><p>Your XPay repayment has been marked as complete.</p>
+        <section className="payment-receipt"><span>PAYMENT RECEIPT · DEMO</span><strong>{money(selectedInstallment?.amount || 0)}</strong><div><small>Product</small><b>{selectedInstallment?.productName || 'XPay purchase'}</b></div><div><small>Installment</small><b>{selectedInstallment?.sequence || '-'} of {selectedTransaction?.tenor || '-'}</b></div><div><small>Payment method</small><b>{method?.label || 'Demo payment'}</b></div><div><small>Paid at</small><b>{selectedInstallment?.paidAt ? new Date(selectedInstallment.paidAt).toLocaleString('en-GB') : new Date().toLocaleString('en-GB')}</b></div><div><small>Reference</small><b>{selectedInstallment?.paymentReference || 'XPY-DEMO'}</b></div><small className="receipt-demo">No real money was transferred. This receipt is for prototype demonstration only.</small></section>
+        <button className="button button-primary" onClick={() => go('calendar')}>Back to installments</button><button className="button button-quiet" onClick={() => go('transactions')}>View purchase activity</button>
+      </div>
+    </Page>;
+  } else if (screen === 'saved-payment-methods') {
     view = <Page title="Payment methods" subtitle="Saved demo methods for the prototype." go={go} back="profile">
       <div className="settings-content"><div className="prototype-note">No bank or e-wallet provider is connected. These entries are labels only and cannot be charged.</div>
         {paymentMethods.map((method) => <div className="method-card" key={method.id}><span className="method-icon">▣</span><div><b>{method.label}</b><small>{method.detail} · •••• {method.last4}</small></div><button onClick={() => removePaymentMethod(method.id)} aria-label={'Remove ' + method.label}>Remove</button></div>)}
