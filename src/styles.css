@@ -1831,3 +1831,221 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .desktop-nav-action .dashboard-notify span { display: none; }
   .desktop-nav-back { width: 30px; height: 30px; flex-basis: 30px; }
 }
+
+
+/* Full-width, centered desktop content system for every internal page. */
+@media (min-width: 900px) {
+  .page-main,
+  .page-scroll {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Shared page canvas: centered on wide screens, with a consistent gutter. */
+  .catalog-savings,
+  .catalog-demo-note,
+  .catalog-tools,
+  .catalog-content,
+  .activity-content,
+  .notifications-content,
+  .settings-content,
+  .spending-content,
+  .calendar-content,
+  .rewards-content,
+  .help-content,
+  .application-content,
+  .detail-content,
+  .profile-content,
+  .payment-method-content,
+  .payment-instructions-content,
+  .checkout-content {
+    box-sizing: border-box;
+    width: calc(100% - 64px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .catalog-savings,
+  .catalog-tools,
+  .catalog-content,
+  .catalog-demo-note {
+    max-width: 1720px;
+  }
+
+  .catalog-savings {
+    margin-top: 28px;
+    margin-bottom: 20px;
+    padding: 23px 28px;
+  }
+
+  .catalog-tools {
+    padding: 0 0 16px;
+  }
+
+  .search-box {
+    width: min(100%, 680px);
+    max-width: 680px;
+  }
+
+  .category-row {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .catalog-demo-note {
+    margin-top: 0;
+    margin-bottom: 15px;
+    padding: 11px 15px;
+  }
+
+  .catalog-content {
+    padding: 12px 0 42px;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .product-grid .product-card {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .product-grid .product-card-art {
+    height: clamp(150px, 13vw, 220px);
+    flex-basis: clamp(150px, 13vw, 220px);
+  }
+
+  .product-grid .featured-product-card .product-card-art {
+    height: clamp(230px, 21vw, 340px);
+    flex-basis: clamp(230px, 21vw, 340px);
+  }
+
+  .featured-product-card .product-card-copy {
+    padding: 18px 20px 20px;
+  }
+
+  .featured-product-card .product-card-copy > strong {
+    font-size: 19px;
+  }
+
+  .catalog-content .section-heading {
+    margin-top: 30px;
+    margin-bottom: 17px;
+  }
+
+  /* General account and activity pages fill the central canvas instead of
+     stopping at the previous 820/980px prototype widths. */
+  .activity-content,
+  .notifications-content,
+  .settings-content,
+  .spending-content,
+  .calendar-content,
+  .rewards-content,
+  .help-content,
+  .application-content,
+  .detail-content,
+  .profile-content {
+    max-width: 1600px;
+    padding: 30px 0 46px;
+  }
+
+  .calendar-content.installment-center {
+    max-width: 1720px;
+  }
+
+  .installment-center {
+    max-width: none;
+  }
+
+  .installment-overview-grid {
+    width: 100%;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: 18px;
+  }
+
+  .installment-payment-callout {
+    width: 100%;
+  }
+
+  .installment-list,
+  .installment-filter-row,
+  .installment-list-heading {
+    width: 100%;
+  }
+
+  .installment-card {
+    width: 100%;
+    padding: 17px 21px;
+  }
+
+  .product-detail-page {
+    box-sizing: border-box;
+    width: calc(100% - 64px);
+    max-width: 1540px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .checkout-content {
+    max-width: 1400px;
+    padding: 34px 0 48px;
+  }
+
+  .payment-method-content,
+  .payment-instructions-content {
+    max-width: 1400px;
+    padding: 30px 0 46px;
+  }
+
+  .payment-method-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .page-scroll > .prototype-note {
+    box-sizing: border-box;
+    width: calc(100% - 64px);
+    max-width: 1400px;
+    margin: 16px auto 20px;
+  }
+
+  /* Keep intentionally focused confirmation screens compact and centered. */
+  .pin-page,
+  .success-panel,
+  .payment-success-content {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .catalog-savings,
+  .catalog-demo-note,
+  .catalog-tools,
+  .catalog-content { width: calc(100% - 56px); }
+}
+
+@media (min-width: 900px) and (max-width: 1279px) {
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .catalog-savings,
+  .catalog-demo-note,
+  .catalog-tools,
+  .catalog-content,
+  .activity-content,
+  .notifications-content,
+  .settings-content,
+  .spending-content,
+  .calendar-content,
+  .rewards-content,
+  .help-content,
+  .application-content,
+  .detail-content,
+  .profile-content,
+  .payment-method-content,
+  .payment-instructions-content,
+  .checkout-content { width: calc(100% - 40px); }
+}
