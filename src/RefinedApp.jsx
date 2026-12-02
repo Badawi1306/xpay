@@ -88,8 +88,8 @@ function BottomNav({ active, go }) {
   </nav>;
 }
 
-function ArtCrop({ product, className = '' }) {
-  const scale = 402 / product.artW;
+function ArtCrop({ product, className = '', scaleWidth = 402 }) {
+  const scale = scaleWidth / product.artW;
   const style = {
     backgroundImage: 'url(/screens/deals.png)',
     backgroundSize: (402 * scale) + 'px ' + (1397 * scale) + 'px',
@@ -100,7 +100,7 @@ function ArtCrop({ product, className = '' }) {
 
 function ProductCard({ product, onClick, featured = false }) {
   return <button className={'product-card ' + (featured ? 'featured-product-card' : '')} onClick={onClick}>
-    <ArtCrop product={product} className="product-card-art" />
+    <ArtCrop product={product} className="product-card-art" scaleWidth={featured ? 362 : 175} />
     <div className="product-card-copy">
       <div className="product-card-meta"><span>{product.label}</span><span className="discount-badge">-{Math.round((1 - product.price / product.original) * 100)}%</span></div>
       <strong>{product.name}</strong>
@@ -438,7 +438,7 @@ function App() {
   } else if (screen === 'product') {
     const product = selectedProduct;
     const discount = Math.round((1 - product.price / product.original) * 100);
-    view = <Page title="Product details" subtitle="Review the item before choosing your plan." go={go} back="deals" active="deals" noNav>
+    view = <Page title="Product details" subtitle="Review the item before choosing your plan." go={go} back="deals" active="deals" noNav action={<button className="favorite-toggle" onClick={() => { const next = favourites.includes(product.id) ? favourites.filter((id) => id !== product.id) : [...favourites, product.id]; setFavourites(next); writeStore('xpay_favourites', next); notify(next.includes(product.id) ? 'Added to favourites.' : 'Removed from favourites.'); }} aria-label="Toggle favourite">{favourites.includes(product.id) ? '♥' : '♡'}</button>}>
       <div className="product-detail-page">
         <ArtCrop product={product} className="product-hero-art" />
         <div className="product-detail-content">
@@ -459,7 +459,7 @@ function App() {
     const schedule = getSchedule({ total: product.price, tenor, monthly: getMonthly(product.price, tenor) });
     view = <Page title="Installment summary" subtitle="Review your plan before confirming." go={go} back="product" noNav>
       <div className="checkout-content">
-        <div className="checkout-product"><ArtCrop product={product} className="checkout-art" /><div><span>{product.label}</span><strong>{product.name}</strong><small>XPAY DEAL · SAVE {money(product.original - product.price)}</small></div></div>
+        <div className="checkout-product"><ArtCrop product={product} className="checkout-art" scaleWidth={70} /><div><span>{product.label}</span><strong>{product.name}</strong><small>XPAY DEAL · SAVE {money(product.original - product.price)}</small></div></div>
         <h3>Choose your plan</h3><div className="plan-grid">{TENORS.map((count) => <button key={count} className={tenor === count ? 'plan-option active' : 'plan-option'} onClick={() => setTenor(count)}><b>{count}x</b><strong>{money(getMonthly(product.price, count))}</strong><span>/ month</span></button>)}</div>
         <h3>Cost breakdown</h3>
         <section className="summary-card"><div><span>Item price</span><b>{money(product.original)}</b></div><div><span>XPay discount</span><b className="positive">−{money(product.original - product.price)}</b></div><div><span>Service fee</span><b>Rp0</b></div><div><span>Interest (0%)</span><b>Rp0</b></div><div className="summary-total"><strong>Total payment</strong><strong>{money(product.price)}</strong></div></section>
