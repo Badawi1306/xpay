@@ -648,8 +648,51 @@ function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, 
   ].map((id) => PRODUCTS.find((product) => product.id === id)).filter(Boolean);
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const [heroDirection, setHeroDirection] = useState(1);
-  const [heroPaused, setHeroPaused] = useState(false);
   const heroProduct = heroSlides[heroSlideIndex] || games[0];
+  // Dedicated landscape hero art: deliberately separate from the smaller catalogue card artwork.
+  const HERO_ARTWORK = {
+    'black-myth-wukong': {
+      src: 'https://4kwallpapers.com/images/wallpapers/black-myth-wukong-3840x2160-17948.jpeg',
+      position: '62% 50%',
+      credit: '4K Wallpapers',
+    },
+    'elden-ring': {
+      src: 'https://img.uhdpaper.com/wallpaper/elden-ring-tarnished-289%401%40g-pc-4k.jpg',
+      position: '62% 50%',
+      credit: 'UHDpaper',
+    },
+    'cyberpunk': {
+      src: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgkdZFh2WVBKaTIt-WwRB3RcCbrAJzjAjzTqnemC64-MifPt1xaz0pehjzq_dqQIjc6iLEwroC7waklVAX14iW2Ck7EJWJ3iVefFOW6PY9-b05sqrdk5NRLtVyZkBDWbKvXStLVoSVG4R3a/w0/cyberpunk-2077-city-night-v-car-uhdpaper.com-4K-64.jpg',
+      position: '62% 50%',
+      credit: 'UHDpaper',
+    },
+    'elden-ring-dlc': {
+      src: 'https://images.wallpapersden.com/image/download/elden-ring-shadow-of-the-erdtree-landscape_bmdtaWuUmZqaraWkpJRobWllrWdma2U.jpg',
+      position: '58% 50%',
+      credit: 'WallpapersDen',
+    },
+    'mlbb': {
+      src: 'https://images.hdqwalls.com/download/mobile-legends-bang-bang-4k-vb-3840x2160.jpg?dl=1',
+      position: '58% 50%',
+      credit: 'HDQWalls',
+    },
+    'valorant': {
+      src: 'https://images.hdqwalls.com/wallpapers/valorant-4k-7x.jpg',
+      position: '58% 50%',
+      credit: 'HDQWalls',
+    },
+    'genshin': {
+      src: 'https://wallpapers.com/images/hd/genshin-impact-4k-s3g03eql604ck6kd.jpg',
+      position: '62% 50%',
+      credit: 'Wallpaper by grande from Wallpapers.com',
+    },
+    'xbox': {
+      src: 'https://rog.asus.com/media/1640147325492.jpg',
+      position: '60% 50%',
+      credit: 'ASUS ROG · Microsoft',
+    },
+  };
+  const currentHeroArtwork = HERO_ARTWORK[heroProduct?.id];
   const gamePicks = games.filter((product) => ['elden-ring','hades','cyberpunk','black-myth-wukong'].includes(product.id)).slice(0,4);
   const topupPicks = topups.filter((product) => ['mlbb','valorant','genshin','free-fire-355'].includes(product.id)).slice(0,4);
   const subscriptionPicks = subscriptions.slice(0,3);
@@ -674,27 +717,39 @@ function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, 
     setHeroSlideIndex((nextIndex + heroSlides.length) % heroSlides.length);
   };
   useEffect(() => {
-    if (heroPaused || heroSlides.length < 2) return undefined;
+    if (heroSlides.length < 2) return undefined;
     const timer = window.setInterval(() => {
       setHeroDirection(1);
       setHeroSlideIndex((current) => (current + 1) % heroSlides.length);
-    }, 5200);
+    }, 3000);
     return () => window.clearInterval(timer);
-  }, [heroPaused, heroSlides.length]);
+  }, [heroSlides.length]);
+
+  // Warm the next high-resolution image before the carousel advances.
+  useEffect(() => {
+    const nextProduct = heroSlides[(heroSlideIndex + 1) % heroSlides.length];
+    const nextSource = HERO_ARTWORK[nextProduct?.id]?.src;
+    if (!nextSource) return undefined;
+    const preload = new window.Image();
+    preload.decoding = 'async';
+    preload.src = nextSource;
+    return () => { preload.onload = null; preload.onerror = null; };
+  }, [heroSlideIndex, heroSlides.length]);
   const heroImage = <img
     key={heroProduct?.id}
     className={'editorial-hero-image ' + (heroDirection >= 0 ? 'hero-slide-from-left' : 'hero-slide-from-right')}
-    src={heroProduct?.image}
-    alt={heroProduct?.name + ' featured artwork'}
+    src={currentHeroArtwork?.src}
+    alt={heroProduct?.name + ' high-resolution landscape artwork'}
+    style={{ objectPosition: currentHeroArtwork?.position || 'center center' }}
     fetchPriority="high"
+    loading="eager"
     decoding="async"
-    onError={(event) => {
-      if (heroProduct?.imageFallback && event.currentTarget.src !== heroProduct.imageFallback) event.currentTarget.src = heroProduct.imageFallback;
-    }}
+    referrerPolicy="no-referrer"
+    onError={(event) => { event.currentTarget.style.opacity = '0'; }}
   />;
   return <Page title={'Welcome back, ' + userName} subtitle="Your next gaming session starts here." go={go} active="home" action={<button className="dashboard-notify" onClick={() => go('notifications')}>♧ <span>Notifications</span></button>}>
     <div className="desktop-home">
-      <section className="xpay-editorial-hero" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} aria-roledescription="carousel" aria-label="Featured XPay products">
+      <section className="xpay-editorial-hero" aria-roledescription="carousel" aria-label="Featured XPay products">
         {heroImage}
         <div className="editorial-hero-shade" />
         <div className="editorial-hero-content">
@@ -723,7 +778,7 @@ function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, 
             {heroSlides.map((product, index) => <button key={product.id} className={index === heroSlideIndex ? 'active' : ''} onClick={() => selectHeroSlide(index, index > heroSlideIndex ? 1 : -1)} aria-label={'Show ' + product.name} aria-current={index === heroSlideIndex ? 'true' : undefined} />)}
           </div>
           <button className="hero-carousel-arrow" onClick={() => selectHeroSlide(heroSlideIndex + 1, 1)} aria-label="Next featured product">→</button>
-          <span className="hero-carousel-autoplay">{heroPaused ? 'PAUSED' : 'AUTO PLAY'}</span>
+          <span className="hero-carousel-autoplay">AUTO · 3 SEC</span>
         </div>
         <div className="editorial-hero-index">XP<span>08</span></div>
       </section>
@@ -810,7 +865,7 @@ function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, 
         <div className="editorial-footer-brand"><img src="/brand/xpay-logo.webp" alt="XPay logo"/><span>XPAY<br/><small>PAY LATER, BUILT FOR GAMERS</small></span></div>
         <p>More games. Smarter payments.<br/><small>Gaming purchases and demo installment tracking in one place.</small></p>
         <div className="editorial-footer-links"><button onClick={() => go('deals')}>Explore store</button><button onClick={() => go('calendar')}>Installments</button><button onClick={() => go('help')}>Help center</button></div>
-        <small className="editorial-footer-note">Academic prototype · Demo payments only</small>
+        <small className="editorial-footer-note">Academic prototype · Demo payments only · Genshin wallpaper: <a href="https://wallpapers.com/wallpapers/genshin-impact-4k-s3g03eql604ck6kd.html" target="_blank" rel="noreferrer">Wallpaper by grande from Wallpapers.com</a></small>
       </footer>
     </div>
   </Page>;
