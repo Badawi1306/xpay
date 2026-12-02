@@ -136,7 +136,7 @@ function DesktopSidebar({ active, go }) {
     <nav className="sidebar-nav">{primary.map((item) => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => go(item.id)}><span>{item.icon}</span>{item.label}</button>)}</nav>
     <div className="sidebar-label sidebar-account-label">YOUR ACCOUNT</div>
     <nav className="sidebar-nav">{account.map((item) => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => go(item.id)}><span>{item.icon}</span>{item.label}</button>)}</nav>
-    <div className="sidebar-promo"><span>XPAY PAYLATER</span><b>More games.<br/>Smarter payments.</b><button onClick={() => go('apply-identity')}>Explore XPay →</button></div>
+    <div className="sidebar-promo"><img className="sidebar-promo-logo" src="/brand/xpay-logo.webp" alt="XPay logo" /><span>XPAY PAYLATER</span><b>More games.<br/>Smarter payments.</b><button onClick={() => go('apply-identity')}>Explore XPay →</button></div>
     <div className="sidebar-foot"><span className="sidebar-status-dot" /> Prototype environment</div>
   </aside>;
 }
@@ -147,6 +147,7 @@ function Page({ title, subtitle, go, back, active = 'deals', action, children, n
     <section className="page-main">
       <header className="page-header">
         {back && <button className="header-back" onClick={() => go(back)} aria-label="Go back">‹</button>}
+        <img className="page-header-brand" src="/brand/xpay-logo.webp" alt="XPay logo" draggable="false" />
         <div className="page-heading">
           <span className="page-kicker">XPAY · PAY LATER, BUILT FOR GAMERS</span>
           <h1>{title}</h1>
