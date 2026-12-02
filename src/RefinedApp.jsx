@@ -252,7 +252,8 @@ function App() {
     try {
       if (!supabase) {
         const accounts = readStore('xpay_accounts', []);
-        const account = accounts.find((item) => item.email.toLowerCase() === fields.email.trim().toLowerCase() && item.passwordHash === awaitHash(fields.password));
+        const passwordHash = await awaitHash(fields.password);
+        const account = accounts.find((item) => item.email.toLowerCase() === fields.email.trim().toLowerCase() && item.passwordHash === passwordHash);
         if (!account) throw new Error('Account not found or password is incorrect.');
         go('home', { id: account.id, email: account.email, name: account.fullName, mode: 'local' });
       } else {
