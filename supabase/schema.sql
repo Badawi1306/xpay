@@ -51,12 +51,14 @@ create index if not exists transactions_user_created_idx
 create index if not exists installments_user_due_idx
   on public.installments (user_id, due_date);
 
-create or replace function public.handle_new_user()
+create schema if not exists private;
+
+create or replace function private.handle_new_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
 begin
   insert into public.profiles (id, full_name, phone)
   values (
@@ -69,12 +71,14 @@ begin
   on conflict (user_id) do nothing;
   return new;
 end;
-$$;
+$;
 
+revoke all on function private.handle_new_user() from public, anon, authenticated;
 drop trigger if exists on_auth_user_created on auth.users;
+drop function if exists public.handle_new_user();
 create trigger on_auth_user_created
 after insert on auth.users
-for each row execute procedure public.handle_new_user();
+for each row execute procedure private.handle_new_user();
 
 alter table public.profiles enable row level security;
 alter table public.transactions enable row level security;
@@ -82,28 +86,31 @@ alter table public.installments enable row level security;
 alter table public.user_preferences enable row level security;
 
 drop policy if exists "Users read own profile" on public.profiles;
-create policy "Users read own profile" on public.profiles for select using (auth.uid() = id);
+create policy "Users read own profile" on public.profiles for select to authenticated using ((select auth.uid()) = id);
 drop policy if exists "Users update own profile" on public.profiles;
-create policy "Users update own profile" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
+create policy "Users update own profile" on public.profiles for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 
 drop policy if exists "Users read own transactions" on public.transactions;
-create policy "Users read own transactions" on public.transactions for select using (auth.uid() = user_id);
+create policy "Users read own transactions" on public.transactions for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists "Users create own transactions" on public.transactions;
-create policy "Users create own transactions" on public.transactions for insert with check (auth.uid() = user_id);
+create policy "Users create own transactions" on public.transactions for insert to authenticated with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users read own installments" on public.installments;
-create policy "Users read own installments" on public.installments for select using (auth.uid() = user_id);
+create policy "Users read own installments" on public.installments for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists "Users create own installments" on public.installments;
-create policy "Users create own installments" on public.installments for insert with check (auth.uid() = user_id);
+create policy "Users create own installments" on public.installments for insert to authenticated with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users read own preferences" on public.user_preferences;
-create policy "Users read own preferences" on public.user_preferences for select using (auth.uid() = user_id);
+create policy "Users read own preferences" on public.user_preferences for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists "Users update own preferences" on public.user_preferences;
-create policy "Users update own preferences" on public.user_preferences for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "Users update own preferences" on public.user_preferences for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 -- Explicit browser-role grants; RLS policies above still scope each row to its owner.
 grant usage on schema public to authenticated;
-grant select on public.profiles, public.transactions to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert on public.transactions to authenticated;
+grant select, insert on public.installments to authenticated;
+grant select, update on public.user_preferences to authenticated;
 
 
 -- Atomically record a prototype checkout and its repayment schedule.
@@ -119,7 +126,7 @@ create or replace function public.create_xpay_transaction(
 )
 returns public.transactions
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
