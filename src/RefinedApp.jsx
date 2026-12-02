@@ -1023,6 +1023,15 @@ function App() {
     go('payment-instructions');
   }
 
+  function viewInstallmentReceipt(installment) {
+    const item = { ...installment, status: 'paid' };
+    const parentTransaction = transactions.find((transaction) => transaction.dbId === item.transactionId || transaction.id === item.transactionId || transaction.id === item.transactionCode);
+    if (parentTransaction) setSelectedTransaction(parentTransaction);
+    setSelectedInstallment(item);
+    setSelectedPaymentMethod(PAYMENT_METHODS.find((method) => method.id === item.paymentMethod) || null);
+    go('payment-success');
+  }
+
   async function completeInstallmentPayment() {
     if (!selectedInstallment || !selectedPaymentMethod) return notify('Choose a payment method first.');
     if (isGuest) { notify('Sign in to pay an installment.'); go('login'); return; }
@@ -1217,7 +1226,7 @@ function App() {
         <section className="schedule-card">{transactionInstallments.map((item) => <div className="schedule-row schedule-row-payment" key={item.id}>
           <span className="schedule-number">{item.sequence}</span>
           <div><b>{displayDateOnly(item.dueDate)}</b><small>Installment {item.sequence} of {transaction.tenor}</small>{item.status === 'paid' && item.paymentMethod && <small>Paid via {PAYMENT_METHODS.find((method) => method.id === item.paymentMethod)?.label || item.paymentMethod}</small>}</div>
-          <div className="schedule-row-end"><strong>{money(item.amount)}</strong><span className={'installment-status ' + item.status}>{item.status === 'paid' ? 'Paid' : item.status === 'overdue' ? 'Overdue' : 'Upcoming'}</span>{item.status !== 'paid' && <button className="mini-pay-button" onClick={() => beginInstallmentPayment(item)}>Pay now</button>}</div>
+          <div className="schedule-row-end"><strong>{money(item.amount)}</strong><span className={'installment-status ' + item.status}>{item.status === 'paid' ? 'Paid' : item.status === 'overdue' ? 'Overdue' : 'Upcoming'}</span>{item.status !== 'paid' ? <button className="mini-pay-button" onClick={() => beginInstallmentPayment(item)}>Pay now</button> : <button className="mini-pay-button receipt-link" onClick={() => viewInstallmentReceipt(item)}>View receipt</button>}</div>
         </div>)}</section>
         <p className="prototype-note">Installment payments on XPay are simulated for this prototype. No bank transfer, QRIS payment, or real money movement takes place.</p>
       </div> : <EmptyState title="Order not found" description="Return to activity and choose another order." action={() => go('transactions')} actionLabel="Back to activity" />}
@@ -1278,7 +1287,7 @@ function App() {
       </div>
     </Page>;
   } else if (screen === 'saved-payment-methods') {
-    view = <Page title="Payment methods" subtitle="Saved demo methods for the prototype." go={go} back="profile">
+    view = <Page title="Saved demo methods" subtitle="Saved labels for the prototype. These are not connected to real accounts." go={go} back="profile">
       <div className="settings-content"><div className="prototype-note">No bank or e-wallet provider is connected. These entries are labels only and cannot be charged.</div>
         {paymentMethods.map((method) => <div className="method-card" key={method.id}><span className="method-icon">▣</span><div><b>{method.label}</b><small>{method.detail} · •••• {method.last4}</small></div><button onClick={() => removePaymentMethod(method.id)} aria-label={'Remove ' + method.label}>Remove</button></div>)}
         <h3>Add a demo method</h3><label className="field-label">Method name<input value={methodName} onChange={(event) => setMethodName(event.target.value)} placeholder="e.g. GoPay demo" /></label><label className="field-label">Last four digits<input value={methodLast4} onChange={(event) => setMethodLast4(event.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" maxLength={4} placeholder="0000" /></label><button className="button button-primary" onClick={addPaymentMethod}>Add demo method</button>
@@ -1324,7 +1333,7 @@ function App() {
         {visibleInstallments.length ? <div className="installment-list">{visibleInstallments.map((item) => <article className="installment-card" key={item.id}>
           <div className="installment-card-date"><span>{dateFromOnly(item.dueDate).toLocaleDateString('en-GB', { day: '2-digit' })}</span><small>{dateFromOnly(item.dueDate).toLocaleDateString('en-GB', { month: 'short' })}</small></div>
           <div className="installment-card-main"><b>{item.product}</b><small>Installment {item.sequence} · Due {displayDateOnly(item.dueDate)}</small>{item.status === 'paid' && <small>Paid {item.paymentMethod ? 'via ' + (PAYMENT_METHODS.find((method) => method.id === item.paymentMethod)?.label || item.paymentMethod) : ''}</small>}</div>
-          <div className="installment-card-end"><strong>{money(item.amount)}</strong><span className={'installment-status ' + item.status}>{item.status === 'paid' ? 'Paid' : item.status === 'overdue' ? 'Overdue' : 'Upcoming'}</span>{item.status !== 'paid' && <button className="mini-pay-button" onClick={() => beginInstallmentPayment(item)}>Pay now</button>}</div>
+          <div className="installment-card-end"><strong>{money(item.amount)}</strong><span className={'installment-status ' + item.status}>{item.status === 'paid' ? 'Paid' : item.status === 'overdue' ? 'Overdue' : 'Upcoming'}</span>{item.status !== 'paid' ? <button className="mini-pay-button" onClick={() => beginInstallmentPayment(item)}>Pay now</button> : <button className="mini-pay-button receipt-link" onClick={() => viewInstallmentReceipt(item)}>View receipt</button>}</div>
         </article>)}</div> : <EmptyState title={installmentFilter === 'paid' ? 'No payments yet' : 'You are all caught up'} description={installmentFilter === 'paid' ? 'Completed installment payments will appear here.' : 'Your unpaid monthly installments will appear here after a demo purchase.'} action={installmentFilter === 'paid' ? undefined : () => go('deals')} actionLabel="Explore games" />}
         <p className="prototype-note">Demo payment centre. Marking an installment as paid updates your XPay prototype ledger only. It does not transfer money or contact a bank.</p>
       </div>
