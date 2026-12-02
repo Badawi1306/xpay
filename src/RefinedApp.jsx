@@ -58,19 +58,48 @@ function OriginalScreen({ screen, hotspots = [], inputs = [], nav = false, extra
   </div>;
 }
 
-function Page({ title, subtitle, go, back, active = 'explore', action, children, noNav = false }) {
+function DesktopSidebar({ active, go }) {
+  const primary = [
+    { id: 'home', icon: '⌂', label: 'Overview' },
+    { id: 'deals', icon: '◈', label: 'Explore games' },
+    { id: 'transactions', icon: '▤', label: 'My activity' },
+    { id: 'calendar', icon: '▦', label: 'Payment calendar' },
+  ];
+  const account = [
+    { id: 'profile', icon: '◉', label: 'My profile' },
+    { id: 'spending', icon: '◷', label: 'Spending limits' },
+    { id: 'rewards', icon: '✧', label: 'XP Rewards' },
+    { id: 'help', icon: '?', label: 'Help center' },
+  ];
+  return <aside className="desktop-sidebar">
+    <button className="desktop-brand" onClick={() => go('home')} aria-label="XPay home">
+      <span className="desktop-brand-mark">XP</span><span><b>XPay</b><small>PAY LATER, BUILT FOR GAMERS</small></span>
+    </button>
+    <div className="sidebar-label">WORKSPACE</div>
+    <nav className="sidebar-nav">{primary.map((item) => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => go(item.id)}><span>{item.icon}</span>{item.label}</button>)}</nav>
+    <div className="sidebar-label sidebar-account-label">YOUR ACCOUNT</div>
+    <nav className="sidebar-nav">{account.map((item) => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => go(item.id)}><span>{item.icon}</span>{item.label}</button>)}</nav>
+    <div className="sidebar-promo"><span>XPAY PAYLATER</span><b>More games.<br/>Smarter payments.</b><button onClick={() => go('apply-identity')}>Explore XPay →</button></div>
+    <div className="sidebar-foot"><span className="sidebar-status-dot" /> Prototype environment</div>
+  </aside>;
+}
+
+function Page({ title, subtitle, go, back, active = 'deals', action, children, noNav = false }) {
   return <div className="page-shell">
-    <header className="page-header">
-      {back && <button className="header-back" onClick={() => go(back)} aria-label="Go back">‹</button>}
-      <div className="page-heading">
-        <span className="page-kicker">XPAY · PAY LATER, BUILT FOR GAMERS</span>
-        <h1>{title}</h1>
-        {subtitle && <p>{subtitle}</p>}
-      </div>
-      {action && <div className="page-header-action">{action}</div>}
-    </header>
-    <main className="page-scroll">{children}</main>
-    {!noNav && <BottomNav active={active} go={go} />}
+    <DesktopSidebar active={active} go={go} />
+    <section className="page-main">
+      <header className="page-header">
+        {back && <button className="header-back" onClick={() => go(back)} aria-label="Go back">‹</button>}
+        <div className="page-heading">
+          <span className="page-kicker">XPAY · PAY LATER, BUILT FOR GAMERS</span>
+          <h1>{title}</h1>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
+        {action && <div className="page-header-action">{action}</div>}
+      </header>
+      <main className="page-scroll">{children}</main>
+      {!noNav && <BottomNav active={active} go={go} />}
+    </section>
   </div>;
 }
 
@@ -87,6 +116,86 @@ function BottomNav({ active, go }) {
     </button>)}
   </nav>;
 }
+
+function DesktopAuth({ screen, fields, update, go, login, register, verifyOtp, acceptedTerms, setAcceptedTerms, notify, busy }) {
+  if (screen === 'terms') return <div className="desktop-auth-terms"><OriginalScreen screen="terms" hotspots={[{ x: 20, y: 3400, w: 362, h: 60, label: 'Agree to terms', onClick: () => { setAcceptedTerms(true); go('register'); } }]} /></div>;
+  return <div className="desktop-auth">
+    <section className="desktop-auth-brand">
+      <div className="desktop-auth-pattern">XPAY · GAMES · TOP-UP · XPAY · SUBSCRIPTION ·</div>
+      <div className="desktop-auth-logo">XP<span>AY</span></div>
+      <div className="desktop-auth-message"><span>PAY LATER, BUILT FOR GAMERS</span><h1>Level up your<br/>gaming experience.</h1><p>Discover your next favourite game and make every purchase feel more flexible.</p></div>
+      <div className="desktop-auth-foot"><span>XPAY PROTOTYPE</span><span>PLAY MORE. PLAN SMARTER.</span></div>
+    </section>
+    <section className="desktop-auth-form-wrap">
+      <div className="desktop-auth-form">
+        {screen === 'login' && <>
+          <span className="form-eyebrow">WELCOME BACK</span><h2>Sign in to XPay</h2><p className="form-intro">Pick up where your next gaming purchase begins.</p>
+          <label className="field-label">Email address<input value={fields.email} onChange={(event) => update('email', event.target.value)} type="email" autoComplete="email" placeholder="you@example.com"/></label>
+          <label className="field-label">Password<input value={fields.password} onChange={(event) => update('password', event.target.value)} type="password" autoComplete="current-password" placeholder="Enter your password"/></label>
+          <div className="auth-form-meta"><button onClick={() => { if (!fields.email.trim()) return notify('Enter your email address first.'); if (!supabase) return notify('Password recovery requires Supabase email configuration.'); supabase.auth.resetPasswordForEmail(fields.email.trim().toLowerCase(), { redirectTo: window.location.origin }).then(({error}) => notify(error ? error.message : 'Password reset email requested.')); }}>Forgot password?</button></div>
+          <button className="button button-primary auth-submit" onClick={login} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+          <button className="button button-google" onClick={async () => { if (!supabase) return notify('Google sign-in requires OAuth configuration.'); const result = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } }); if (result.error) notify(result.error.message); }}>Continue with Google</button>
+          <div className="auth-form-divider"><span>NEW TO XPAY?</span></div>
+          <button className="button button-outline" onClick={() => go('register')}>Create an account</button>
+          <button className="auth-guest-link" onClick={() => go('home', { id: 'guest', name: 'Guest', email: '', mode: 'guest' })}>Explore as guest</button>
+        </>}
+        {screen === 'register' && <>
+          <span className="form-eyebrow">GET STARTED</span><h2>Create your account</h2><p className="form-intro">A few details, then you're ready to explore XPay.</p>
+          <label className="field-label">Full name<input value={fields.fullName} onChange={(event) => update('fullName', event.target.value)} autoComplete="name" placeholder="Your full name"/></label>
+          <label className="field-label">Email address<input value={fields.email} onChange={(event) => update('email', event.target.value)} type="email" autoComplete="email" placeholder="you@example.com"/></label>
+          <label className="field-label">Phone number<input value={fields.phone} onChange={(event) => update('phone', event.target.value)} type="tel" autoComplete="tel" placeholder="+62"/></label>
+          <div className="auth-two-fields"><label className="field-label">Password<input value={fields.password} onChange={(event) => update('password', event.target.value)} type="password" autoComplete="new-password" placeholder="At least 8 characters"/></label><label className="field-label">Confirm password<input value={fields.confirmPassword} onChange={(event) => update('confirmPassword', event.target.value)} type="password" autoComplete="new-password" placeholder="Repeat password"/></label></div>
+          <label className="auth-consent"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)}/> <span>I agree to the <button onClick={() => go('terms')}>Terms & Conditions</button> and Privacy Policy.</span></label>
+          <button className="button button-primary auth-submit" onClick={register} disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
+          <p className="auth-switch">Already have an account? <button onClick={() => go('login')}>Sign in</button></p>
+        </>}
+        {screen === 'otp-method' && <>
+          <span className="form-eyebrow">ACCOUNT VERIFICATION</span><h2>Verify your account</h2><p className="form-intro">Choose a demo verification method to continue.</p>
+          <button className="verify-method" onClick={() => notify('WhatsApp delivery is not connected. Use demo OTP 1234.')}><b>WhatsApp</b><small>Demo delivery is not connected</small></button>
+          <button className="verify-method" onClick={() => notify('SMS delivery is not connected. Use demo OTP 1234.')}><b>SMS</b><small>Demo delivery is not connected</small></button>
+          <button className="button button-primary auth-submit" onClick={() => { notify('Demo OTP: 1234'); go('otp-verify'); }}>Continue</button>
+        </>}
+        {screen === 'otp-verify' && <>
+          <span className="form-eyebrow">ONE-TIME PASSWORD</span><h2>Enter your code</h2><p className="form-intro">Use the four-digit demo code shown during registration.</p>
+          <label className="field-label">4-digit verification code<input value={fields.otp} onChange={(event) => update('otp', event.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" maxLength={4} placeholder="1234"/></label>
+          <button className="button button-primary auth-submit" onClick={verifyOtp} disabled={busy}>Verify and continue</button>
+          <button className="auth-guest-link" onClick={() => go('register')}>Back to registration</button>
+        </>}
+        <p className="auth-demo-disclaimer">XPay is an academic prototype. Credit approval and real payment processing are not available.</p>
+      </div>
+    </section>
+  </div>;
+}
+
+function DesktopDashboard({ go, userName, transactions, monthlyCap, totalUsed, nextPayment, formattedDate, points, setCategory }) {
+  return <Page title={'Welcome back, ' + userName} subtitle="Here’s what’s happening with your XPay account." go={go} active="home" action={<button className="dashboard-notify" onClick={() => go('notifications')}>♧ <span>Notifications</span></button>}>
+    <div className="desktop-dashboard">
+      <section className="dashboard-welcome">
+        <div><span className="dashboard-eyebrow">YOUR GAMING WALLET</span><h2>Ready for your next gaming purchase?</h2><p>Explore exclusive deals and flexible demo installment plans.</p><button className="button button-primary" onClick={() => go('deals')}>Explore XPay deals <span>→</span></button></div>
+        <div className="dashboard-welcome-art"><span>XP</span><b>PLAY<br/>SMARTER.</b><small>XPAY PAYLATER</small></div>
+      </section>
+      <section className="dashboard-stat-grid">
+        <article className="dashboard-stat"><span>AVAILABLE SPENDING LIMIT</span><strong>{money(Math.max(0, 2500000 - totalUsed))}</strong><small>Demo account limit · Rp2.500.000</small><div className="stat-progress"><i style={{width: Math.min(100, totalUsed / 2500000 * 100) + '%'}}/></div></article>
+        <article className="dashboard-stat"><span>UPCOMING INSTALLMENT</span><strong>{nextPayment ? money(nextPayment.amount) : 'Rp0'}</strong><small>{nextPayment ? 'Due ' + formattedDate(nextPayment.due) : 'No scheduled payments yet'}</small><button onClick={() => go('calendar')}>View payment calendar →</button></article>
+        <article className="dashboard-stat"><span>XP REWARDS BALANCE</span><strong>{points.toLocaleString('id-ID')} XP</strong><small>Keep exploring and collecting points</small><button onClick={() => go('rewards')}>Explore rewards →</button></article>
+      </section>
+      <section className="desktop-categories"><div className="desktop-section-heading"><div><span>FIND YOUR NEXT PLAY</span><h2>Browse by category</h2></div><button onClick={() => go('deals')}>View all deals →</button></div><div className="desktop-category-grid">
+        {[['Games','♧','Games'],['Top-up','＋','Top-up'],['DLC & Items','◇','DLC & Items'],['Subscriptions','▣','Subscriptions']].map(([label,icon,category]) => <button key={label} onClick={() => {setCategory(category);go('deals');}}><span>{icon}</span><b>{label}</b><small>Explore {label.toLowerCase()}</small></button>)}
+      </div></section>
+      <div className="dashboard-lower-grid">
+        <section className="dashboard-products"><div className="desktop-section-heading"><div><span>CURATED FOR YOU</span><h2>Popular deals</h2></div><button onClick={() => go('deals')}>See all →</button></div><div className="dashboard-product-grid">{PRODUCTS.slice(0,4).map((product) => <ProductCard key={product.id} product={product} onClick={() => go('product', product)} />)}</div></section>
+        <aside className="dashboard-side-column">
+          <section className="dashboard-side-card"><div className="desktop-section-heading"><div><span>PAYMENT OVERVIEW</span><h2>Next payments</h2></div><button onClick={() => go('transactions')}>See all</button></div>
+            {transactions.length ? transactions.slice(0,3).map((item) => <button className="dashboard-payment-row" key={item.id} onClick={() => go('transactions')}><span className="payment-row-icon">◈</span><span><b>{item.productName}</b><small>{item.tenor} monthly installments</small></span><strong>{money(item.monthly)}</strong></button>) : <div className="dashboard-empty"><span>▤</span><b>No payments yet</b><small>Your demo installment plans will appear here.</small><button onClick={() => go('deals')}>Explore deals</button></div>}
+          </section>
+          <section className="dashboard-rewards-card"><span>YOUR XP REWARDS</span><strong>{points.toLocaleString('id-ID')} XP</strong><p>Every demo purchase brings you closer to your next milestone.</p><button onClick={() => go('rewards')}>View rewards →</button></section>
+        </aside>
+      </div>
+      <p className="desktop-prototype-footnote">Demo environment. Spending limits, installments, rewards, and payment activity are simulated for the XPay academic prototype.</p>
+    </div>
+  </Page>;
+}
+
 
 function ArtCrop({ product, className = '', scaleWidth = 402 }) {
   const scale = scaleWidth / product.artW;
