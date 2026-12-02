@@ -70,6 +70,7 @@ button, input { font: inherit; }
 button { color: inherit; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #ed263d; outline-offset: 2px; }
 .page-shell { height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #f3f4f6; color: #202532; }
+.page-main { min-width: 0; min-height: 0; display: flex; flex: 1 1 auto; flex-direction: column; overflow: hidden; }
 .page-header { min-height: 94px; flex: 0 0 auto; position: relative; display: flex; align-items: center; gap: 12px; padding: 18px 20px 17px; overflow: hidden; color: #fff; background: linear-gradient(115deg, #90170f 0%, #b91f16 54%, #8f160f 100%); }
 .page-header::after { content: "XPAY   GAMES   TOP-UP   SUBSCRIPTION   XPAY   GAMES"; position: absolute; inset: 0; overflow: hidden; white-space: nowrap; display: flex; align-items: center; color: rgba(45, 0, 0, .14); font-size: 27px; font-weight: 800; letter-spacing: .02em; pointer-events: none; }
 .page-heading, .page-header-action, .header-back { position: relative; z-index: 1; }
