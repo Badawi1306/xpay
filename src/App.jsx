@@ -190,7 +190,7 @@ function App() {
     setBusy(true);
     try {
       if (supabase) {
-        const { data, error } = await supabase.auth.signInWithPassword({ email: fields.email, password: fields.password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email: fields.email.trim().toLowerCase(), password: fields.password });
         if (error) throw error;
         const nextUser = { id: data.user.id, email: data.user.email, name: data.user.user_metadata?.full_name || data.user.email.split('@')[0], mode: 'supabase' };
         setUser(nextUser); writeStore('xpay_session', nextUser);
@@ -208,7 +208,14 @@ function App() {
         const nextUser = { id: account.id, email: account.email, name: account.fullName, mode: 'local' };
         setUser(nextUser); setTransactions(readStore(localTransactionsKey(account.id), [])); writeStore('xpay_session', nextUser); go('home');
       }
-    } catch (error) { notify(error.message || 'Login failed.'); }
+    } catch (error) {
+      const message = error.message || 'Login failed.';
+      if (/email not confirmed/i.test(message)) {
+        notify('Your email is not confirmed yet. Open the confirmation link sent to your inbox, then sign in again.');
+      } else {
+        notify(message);
+      }
+    }
     finally { setBusy(false); }
   }
 
@@ -220,7 +227,17 @@ function App() {
     setBusy(true);
     try {
       if (supabase) {
-        const { data, error } = await supabase.auth.signUp({ email: fields.email, password: fields.password, options: { data: { full_name: fields.fullName, phone: fields.phone } } });
+        const normalizedEmail = fields.email.trim().toLowerCase();
+        const { data, error } = await supabase.auth.signUp({
+          email: normalizedEmail,
+          password: fields.password,
+          options: {
+            data: { full_name: fields.fullName.trim(), phone: fields.phone.trim() },
+            // Send confirmation links back to the site the user actually opened,
+            // instead of falling back to Supabase's default localhost Site URL.
+            emailRedirectTo: window.location.origin,
+          },
+        });
         if (error) throw error;
         update('email', fields.email);
         if (data.session?.user) {
@@ -228,7 +245,11 @@ function App() {
           setUser(nextUser); writeStore('xpay_session', nextUser);
           go('home'); notify('Account created successfully.');
         } else {
-          throw new Error('Supabase email confirmation is enabled, but this Figma flow uses a 4-digit WhatsApp/SMS OTP. Disable email confirmation for this prototype or configure a matching OTP provider before testing registration.');
+          // Email confirmation is enabled on the Supabase project. The confirmation
+          // email is a link unless an OTP email template/provider has been configured.
+          update('email', normalizedEmail);
+          go('login');
+          notify('Account created. Check your email for the confirmation link, open it, then sign in here. Check Spam too.');
         }
       } else {
         const accounts = readStore('xpay_accounts', []);
