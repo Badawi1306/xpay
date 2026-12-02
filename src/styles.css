@@ -838,3 +838,83 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     font-size: 11px;
   }
 }
+
+
+/* One official XPay logo asset, reused across the exported mobile screens and desktop UI. */
+.embedded-brand-logo {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+.embedded-brand-logo--login {
+  left: 6.2%;
+  top: 8.5%;
+  width: 24.8%;
+}
+.embedded-brand-logo--register {
+  left: 6.2%;
+  top: 8.0%;
+  width: 20%;
+}
+.embedded-brand-logo--otp-method,
+.embedded-brand-logo--otp-verify {
+  left: 6.2%;
+  top: 4.3%;
+  width: 20%;
+}
+.embedded-brand-logo--terms {
+  left: 3.2%;
+  top: .35%;
+  width: 13%;
+}
+.embedded-brand-logo--home {
+  left: 5%;
+  top: 4.75%;
+  width: 25%;
+}
+@media (min-width: 900px) {
+  .desktop-brand-mark {
+    width: 43px;
+    height: 43px;
+    display: block;
+    flex: 0 0 43px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    object-fit: cover;
+    transform: none;
+  }
+  .desktop-auth-logo {
+    position: relative;
+    z-index: 1;
+    width: 76px;
+    height: 76px;
+    display: block;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    object-fit: cover;
+    transform: none;
+  }
+  .dashboard-welcome-art {
+    align-items: center;
+    transform: translateY(-50%);
+  }
+  .dashboard-welcome-art img {
+    width: 126px;
+    height: 126px;
+    display: block;
+    border-radius: 13px;
+    object-fit: cover;
+  }
+}
+@media (max-width: 899px) {
+  .embedded-brand-logo {
+    max-width: 26%;
+  }
+}
