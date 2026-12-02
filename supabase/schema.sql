@@ -180,3 +180,127 @@ $$;
 
 revoke all on function public.create_xpay_transaction(text, text, text, bigint, integer, bigint, jsonb) from public, anon;
 grant execute on function public.create_xpay_transaction(text, text, text, bigint, integer, bigint, jsonb) to authenticated;
+
+
+-- Monthly installment repayment ledger for the XPay prototype.
+alter table public.installments
+  add column if not exists paid_at timestamptz,
+  add column if not exists payment_method text,
+  add column if not exists payment_reference text;
+
+create table if not exists public.installment_payments (
+  id uuid primary key default gen_random_uuid(),
+  installment_id uuid not null references public.installments(id) on delete cascade,
+  transaction_id uuid not null references public.transactions(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  amount bigint not null check (amount >= 0),
+  payment_method text not null check (payment_method in (
+    'qris','bca_va','mandiri_va','bri_va','bsi_va','bni_va',
+    'bank_jago','neobank','permata_va','gopay','dana'
+  )),
+  payment_reference text not null unique,
+  status text not null default 'demo_paid' check (status in ('demo_paid')),
+  paid_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists installment_payments_user_paid_idx
+  on public.installment_payments (user_id, paid_at desc);
+create index if not exists installment_payments_installment_idx
+  on public.installment_payments (installment_id, paid_at desc);
+
+alter table public.installment_payments enable row level security;
+
+drop policy if exists "Users read own installment payments" on public.installment_payments;
+create policy "Users read own installment payments"
+  on public.installment_payments for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users create own installment payments" on public.installment_payments;
+create policy "Users create own installment payments"
+  on public.installment_payments for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users update own installments for payment" on public.installments;
+create policy "Users update own installments for payment"
+  on public.installments for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+revoke update on public.installments from authenticated;
+grant update (status, paid_at, payment_method, payment_reference)
+  on public.installments to authenticated;
+
+grant usage on schema public to authenticated;
+grant select, insert on public.installment_payments to authenticated;
+
+create or replace function public.pay_xpay_installment(
+  p_installment_id uuid,
+  p_payment_method text
+)
+returns public.installment_payments
+language plpgsql
+security invoker
+set search_path = ''
+as $xpay$
+declare
+  v_user_id uuid := auth.uid();
+  v_installment public.installments;
+  v_payment public.installment_payments;
+  v_reference text;
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+
+  if p_payment_method not in (
+    'qris','bca_va','mandiri_va','bri_va','bsi_va','bni_va',
+    'bank_jago','neobank','permata_va','gopay','dana'
+  ) then
+    raise exception 'Unsupported payment method';
+  end if;
+
+  select *
+    into v_installment
+    from public.installments
+   where id = p_installment_id
+     and user_id = v_user_id
+   for update;
+
+  if not found then
+    raise exception 'Installment not found';
+  end if;
+
+  if v_installment.status = 'paid' then
+    raise exception 'This installment has already been paid';
+  end if;
+
+  if v_installment.status not in ('scheduled','overdue') then
+    raise exception 'This installment cannot be paid';
+  end if;
+
+  v_reference := 'XPY-DEMO-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
+
+  update public.installments
+     set status = 'paid',
+         paid_at = now(),
+         payment_method = p_payment_method,
+         payment_reference = v_reference
+   where id = p_installment_id
+     and user_id = v_user_id;
+
+  insert into public.installment_payments (
+    installment_id, transaction_id, user_id, amount,
+    payment_method, payment_reference, status, paid_at
+  ) values (
+    v_installment.id, v_installment.transaction_id, v_user_id, v_installment.amount,
+    p_payment_method, v_reference, 'demo_paid', now()
+  )
+  returning * into v_payment;
+
+  return v_payment;
+end;
+$xpay$;
+
+revoke all on function public.pay_xpay_installment(uuid, text) from public, anon;
+grant execute on function public.pay_xpay_installment(uuid, text) to authenticated;
