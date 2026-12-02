@@ -1691,3 +1691,143 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .editorial-game-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .editorial-account-section { grid-template-columns: 1fr; }
 }
+
+
+/* One unified desktop masthead: brand, navigation and page action share a single row. */
+@media (min-width: 900px) {
+  .desktop-sidebar {
+    height: 88px;
+    min-height: 88px;
+    flex: 0 0 88px;
+    gap: clamp(18px, 2.2vw, 40px);
+    padding: 12px clamp(26px, 3.2vw, 62px);
+  }
+  .desktop-brand {
+    flex: 0 0 auto;
+    gap: 13px;
+    margin: 0;
+    min-width: 220px;
+  }
+  .desktop-brand-mark {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+  .desktop-brand > span:last-child { gap: 4px; }
+  .desktop-brand b {
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: -.045em;
+  }
+  .desktop-brand small {
+    font-size: 8px;
+    letter-spacing: .09em;
+  }
+  .desktop-sidebar > .sidebar-nav:first-of-type {
+    min-width: 0;
+    margin-left: auto;
+    justify-content: flex-end;
+  }
+  .sidebar-nav { gap: clamp(3px,.45vw,8px); }
+  .sidebar-nav button {
+    min-height: 44px;
+    gap: 8px;
+    padding: 0 clamp(9px,.78vw,15px);
+    font-size: 12px;
+    letter-spacing: -.01em;
+  }
+  .sidebar-nav button > span { font-size: 16px; }
+  .desktop-sidebar > .sidebar-nav:last-of-type {
+    flex: 0 0 auto;
+    padding-left: clamp(10px,1.1vw,19px);
+    margin-left: 0;
+    border-left: 1px solid #e7e4e1;
+  }
+  .desktop-nav-action {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    margin-left: 2px;
+  }
+  .desktop-nav-action .dashboard-notify {
+    min-height: 42px;
+    gap: 9px;
+    padding: 0 15px;
+    border: 1px solid #e7e4e1;
+    border-radius: 999px;
+    background: #fff;
+    color: #333840;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .desktop-nav-action .dashboard-notify:hover {
+    border-color: #e6a4a8;
+    background: #fff7f7;
+  }
+  .desktop-nav-back {
+    width: 35px;
+    height: 35px;
+    flex: 0 0 35px;
+    border: 1px solid #e7e4e1;
+    border-radius: 50%;
+    background: #fff;
+    color: #343840;
+    font-size: 24px;
+    cursor: pointer;
+  }
+  .page-main { min-height: 0; }
+  .page-header { display: none !important; }
+  .page-scroll { padding-top: 0; }
+}
+
+@media (min-width: 900px) and (max-width: 1240px) {
+  .desktop-sidebar {
+    height: 82px;
+    min-height: 82px;
+    flex: 0 0 82px;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 9px 15px;
+    overflow: hidden;
+  }
+  .desktop-brand {
+    min-width: 152px;
+    gap: 8px;
+  }
+  .desktop-brand-mark {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+  .desktop-brand b { font-size: 20px; }
+  .desktop-brand small { font-size: 6px; }
+  .desktop-sidebar > .sidebar-nav:first-of-type {
+    min-width: 0;
+    margin-left: auto;
+    flex: 1 1 auto;
+  }
+  .desktop-sidebar > .sidebar-nav:last-of-type {
+    flex: 0 0 auto;
+    padding-left: 7px;
+  }
+  .sidebar-nav { gap: 1px; }
+  .sidebar-nav button {
+    min-height: 38px;
+    gap: 4px;
+    padding: 0 5px;
+    font-size: 9px;
+  }
+  .sidebar-nav button > span { font-size: 12px; }
+  .desktop-nav-action .dashboard-notify {
+    width: 38px;
+    min-width: 38px;
+    padding: 0;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .desktop-nav-action .dashboard-notify span { display: none; }
+  .desktop-nav-back { width: 30px; height: 30px; flex-basis: 30px; }
+}
