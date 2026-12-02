@@ -1,0 +1,27 @@
+name: Expand XPay source bundle
+on:
+  push:
+    paths:
+      - xpay-source.tar.gz
+permissions:
+  contents: write
+jobs:
+  expand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Extract source files
+        run: |
+          tar -xzf xpay-source.tar.gz --strip-components=1
+          rm xpay-source.tar.gz
+      - name: Commit expanded source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: add XPay application source"
+            git push
+          fi
