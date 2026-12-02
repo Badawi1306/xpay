@@ -29,7 +29,7 @@ button, input { font: inherit; }
 .cta-hotspot { position: absolute; border: 0; background: transparent; padding: 0; cursor: pointer; }
 .dynamic-greeting { position: absolute; z-index: 4; top: 13.1%; left: 5%; max-width: 58%; line-height: 1.1; color: #fff; font-size: clamp(18px, 5.5vw, 22px); font-weight: 800; padding: 0; pointer-events: none; }
 .dynamic-profile-name { position: absolute; z-index: 4; top: 21.5%; left: 29%; color: #fff; max-width: 52%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 21px; font-weight: 800; }
-.pin-dots { position: absolute; z-index: 8; left: 28.8%; top: 30.1%; width: 42.4%; display: flex; justify-content: space-between; background: white; padding: 1px 0; line-height: 0; }
+/* PIN dots belong to the PIN flow layout, not the old fixed Figma screen coordinates. */
 .pin-dots span { width: 18px; height: 18px; border-radius: 50%; background: #d9d9d9; }
 .pin-dots span.filled { background: #222b3a; }
 .toast { position: absolute; z-index: 30; left: 14px; right: 14px; bottom: 90px; padding: 12px 15px; border-radius: 12px; background: rgba(32,37,50,.96); color: #fff; font-size: 13px; line-height: 1.4; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
@@ -994,5 +994,99 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .page-kicker {
     font-size: 7px;
     letter-spacing: .075em;
+  }
+}
+
+
+/* Desktop PIN confirmation: keep amount, PIN indicators and keypad in normal document flow. */
+@media (min-width: 900px) {
+  .pin-page {
+    width: min(100%, 620px);
+    max-width: 620px;
+    margin: 0 auto;
+    padding: clamp(28px, 5vh, 54px) 30px 38px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .pin-symbol {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    margin: 0 auto 18px;
+  }
+
+  .pin-page h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  .pin-page > p:not(.prototype-note) {
+    margin: 9px 0 0;
+    line-height: 1.5;
+  }
+
+  .pin-page > strong {
+    display: block;
+    position: static;
+    margin: 14px 0 0;
+    font-size: 29px;
+    line-height: 1.2;
+  }
+
+  .pin-dots {
+    position: static;
+    z-index: auto;
+    left: auto;
+    top: auto;
+    width: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 17px;
+    margin: 25px auto 28px;
+    padding: 0;
+    background: transparent;
+    line-height: 1;
+  }
+
+  .pin-dots span {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    border-radius: 50%;
+    background: #d9dce2;
+    box-shadow: inset 0 0 0 1px rgba(32,37,50,.04);
+  }
+
+  .pin-dots span.filled {
+    background: #222b3a;
+  }
+
+  .pin-keypad {
+    width: min(100%, 330px);
+    max-width: 330px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 auto;
+  }
+
+  .pin-keypad button {
+    width: 100%;
+    height: 64px;
+    border-radius: 15px;
+    font-size: 20px;
+  }
+
+  .pin-page .prototype-note {
+    width: min(100%, 520px);
+    margin: 18px auto 0;
+    padding: 12px 15px;
+    text-align: center;
+    line-height: 1.5;
   }
 }
