@@ -571,3 +571,29 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     min-height: 0;
   }
 }
+
+
+/* Dedicated game artwork: every card renders one clean, high-resolution image file. */
+.art-crop {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  background: #202633;
+}
+.product-card-art,
+.product-hero-art,
+.checkout-art {
+  background-image: none !important;
+}
+.product-card-art {
+  object-fit: cover;
+  object-position: center;
+}
+.product-hero-art {
+  object-fit: cover;
+  object-position: center;
+}
+.checkout-art {
+  object-fit: cover;
+  object-position: center;
+}
