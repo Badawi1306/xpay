@@ -52,8 +52,8 @@ const PRODUCTS = [
   {
     id: 'sekiro', name: 'Sekiro: Shadows Die Twice', category: 'Games',
     label: 'Full game · PC', price: 399000, original: 599000,
-    image: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/814380/header.jpg',
-    imageFallback: 'https://image.api.playstation.com/vulcan/img/rnd/202010/0706/6G0v8a8K7LZ1dQp8j3e8rKQy.png',
+    image: 'https://xboxwire.thesourcemediaassets.com/sites/4/sekiro_launch_hero-hero.jpg',
+    imageFallback: 'https://resource.supercheats.com/library/2019/155361168220190323.jpg',
     publisher: 'FromSoftware · Activision',
     description: 'A precision-focused action adventure set in a reimagined late-1500s Japan.',
     platform: 'PC · Steam', delivery: 'Digital key', type: 'Full game', tag: 'Action Adventure'
@@ -320,7 +320,7 @@ const PRODUCTS = [
     id: 'ea-play', name: 'EA Play · 1 month', category: 'Subscriptions',
     label: 'Subscription · 1 month', price: 85000, original: 99000,
     image: 'https://d1lss44hh2trtw.cloudfront.net/assets/article/2020/08/31/ea-play-steam_feature.jpg',
-    imageFallback: 'https://www.ea.com/ea-play',
+    imageFallback: 'https://d1lss44hh2trtw.cloudfront.net/assets/article/2020/08/31/ea-play-steam_feature.jpg',
     publisher: 'Electronic Arts',
     description: 'EA Play offers a library of EA titles, selected game trials, member rewards, and a discount on EA digital purchases. Demo membership only.',
     platform: 'PC · Xbox · PlayStation', delivery: 'Subscription code', type: '1-month subscription', tag: 'Game library'
@@ -347,7 +347,7 @@ const PRODUCTS = [
     id: 'ps-plus-essential', name: 'PlayStation Plus Essential · 12 months', category: 'Subscriptions',
     label: 'Subscription · 12 months', price: 1010000, original: 1120000,
     image: 'https://es.kotaku.com/app/uploads/2026/03/Diseno-sin-titulo-2026-03-27T080649.393.jpg',
-    imageFallback: 'https://www.playstation.com/en-id/ps-plus/',
+    imageFallback: 'https://es.kotaku.com/app/uploads/2026/03/Diseno-sin-titulo-2026-03-27T080649.393.jpg',
     publisher: 'Sony Interactive Entertainment',
     description: 'PlayStation Plus Essential membership for monthly games, online multiplayer, cloud storage, and member discounts.',
     platform: 'PlayStation · Indonesia', delivery: 'Subscription voucher', type: '12-month subscription', tag: 'Console membership'
