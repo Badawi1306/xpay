@@ -636,8 +636,20 @@ function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, 
   const games = PRODUCTS.filter((product) => product.category === 'Games');
   const topups = PRODUCTS.filter((product) => product.category === 'Top-up');
   const subscriptions = PRODUCTS.filter((product) => product.category === 'Subscriptions');
-  const heroProduct = games.find((product) => product.id === 'black-myth-wukong') || games[0];
-  const spotlight = games.find((product) => product.id === 'elden-ring') || games[0];
+  const heroSlides = [
+    'black-myth-wukong',
+    'elden-ring',
+    'hades',
+    'cyberpunk',
+    'mlbb',
+    'valorant',
+    'genshin',
+    'xbox',
+  ].map((id) => PRODUCTS.find((product) => product.id === id)).filter(Boolean);
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  const [heroDirection, setHeroDirection] = useState(1);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const heroProduct = heroSlides[heroSlideIndex] || games[0];
   const gamePicks = games.filter((product) => ['elden-ring','hades','cyberpunk','black-myth-wukong'].includes(product.id)).slice(0,4);
   const topupPicks = topups.filter((product) => ['mlbb','valorant','genshin','free-fire-355'].includes(product.id)).slice(0,4);
   const subscriptionPicks = subscriptions.slice(0,3);
@@ -657,29 +669,63 @@ function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, 
       if (product?.imageFallback && event.currentTarget.src !== product.imageFallback) event.currentTarget.src = product.imageFallback;
     }}
   />;
+  const selectHeroSlide = (nextIndex, direction = 1) => {
+    setHeroDirection(direction);
+    setHeroSlideIndex((nextIndex + heroSlides.length) % heroSlides.length);
+  };
+  useEffect(() => {
+    if (heroPaused || heroSlides.length < 2) return undefined;
+    const timer = window.setInterval(() => {
+      setHeroDirection(1);
+      setHeroSlideIndex((current) => (current + 1) % heroSlides.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [heroPaused, heroSlides.length]);
+  const heroImage = <img
+    key={heroProduct?.id}
+    className={'editorial-hero-image ' + (heroDirection >= 0 ? 'hero-slide-from-left' : 'hero-slide-from-right')}
+    src={heroProduct?.image}
+    alt={heroProduct?.name + ' featured artwork'}
+    fetchPriority="high"
+    decoding="async"
+    onError={(event) => {
+      if (heroProduct?.imageFallback && event.currentTarget.src !== heroProduct.imageFallback) event.currentTarget.src = heroProduct.imageFallback;
+    }}
+  />;
   return <Page title={'Welcome back, ' + userName} subtitle="Your next gaming session starts here." go={go} active="home" action={<button className="dashboard-notify" onClick={() => go('notifications')}>♧ <span>Notifications</span></button>}>
     <div className="desktop-home">
-      <section className="xpay-editorial-hero">
-        {image(heroProduct, 'editorial-hero-image', 'Black Myth Wukong featured game artwork')}
+      <section className="xpay-editorial-hero" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} aria-roledescription="carousel" aria-label="Featured XPay products">
+        {heroImage}
         <div className="editorial-hero-shade" />
         <div className="editorial-hero-content">
           <span className="editorial-overline"><i /> THE GAMING WALLET, REIMAGINED</span>
           <h1>Play more.<br/><em>Pay smarter.</em></h1>
-          <p>Your next favourite game is closer than you think. Discover games, top-ups, and subscriptions with flexible monthly payments.</p>
+          <p>Your next favourite game is closer than you think. Discover games, top-ups, DLCs, and subscriptions with flexible monthly payments.</p>
           <div className="editorial-hero-actions">
             <button className="editorial-primary-cta" onClick={() => go('deals')}>Explore the store <span>↗</span></button>
             <button className="editorial-secondary-cta" onClick={() => go('calendar')}>Manage installments</button>
           </div>
-          <div className="editorial-hero-caption"><span>01 / XPAY EXPERIENCE</span><span>GAMES · TOP-UP · MEMBERSHIPS</span></div>
+          <div className="editorial-hero-caption"><span>01 / XPAY EXPERIENCE</span><span>GAMES · TOP-UP · DLC · MEMBERSHIPS</span></div>
         </div>
         <div className="editorial-hero-side">
-          <div className="hero-feature-card">
-            {image(spotlight, 'hero-feature-image')}
-            <div className="hero-feature-copy"><span>FEATURED PICK</span><b>{spotlight?.name}</b><small>From {money(spotlight?.price || 0)}</small><button onClick={() => spotlight && onChooseProduct(spotlight)}>Discover game <span>↗</span></button></div>
-          </div>
+          <button className="hero-carousel-product" onClick={() => heroProduct && onChooseProduct(heroProduct)} aria-label={'View ' + heroProduct?.name}>
+            <div className="hero-carousel-product-top"><span>NOW FEATURING</span><span>{heroSlideIndex + 1} / {heroSlides.length}</span></div>
+            <span className="hero-carousel-category">{heroProduct?.category} · {heroProduct?.platform}</span>
+            <b>{heroProduct?.name}</b>
+            <strong>{money(heroProduct?.price || 0)}</strong>
+            <span className="hero-carousel-explore">Explore this pick <i>↗</i></span>
+          </button>
           <div className="hero-floating-note"><span className="hero-floating-icon">↗</span><div><b>One place for every play</b><small>Browse. Choose. Split monthly.</small></div></div>
         </div>
-        <div className="editorial-hero-index">XP<span>01</span></div>
+        <div className="hero-carousel-controls" aria-label="Featured product controls">
+          <button className="hero-carousel-arrow" onClick={() => selectHeroSlide(heroSlideIndex - 1, -1)} aria-label="Previous featured product">←</button>
+          <div className="hero-carousel-dots">
+            {heroSlides.map((product, index) => <button key={product.id} className={index === heroSlideIndex ? 'active' : ''} onClick={() => selectHeroSlide(index, index > heroSlideIndex ? 1 : -1)} aria-label={'Show ' + product.name} aria-current={index === heroSlideIndex ? 'true' : undefined} />)}
+          </div>
+          <button className="hero-carousel-arrow" onClick={() => selectHeroSlide(heroSlideIndex + 1, 1)} aria-label="Next featured product">→</button>
+          <span className="hero-carousel-autoplay">{heroPaused ? 'PAUSED' : 'AUTO PLAY'}</span>
+        </div>
+        <div className="editorial-hero-index">XP<span>08</span></div>
       </section>
 
       <section className="editorial-red-ribbon">
