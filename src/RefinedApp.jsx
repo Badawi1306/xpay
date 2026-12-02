@@ -30,7 +30,7 @@ const localTransactionsKey = (id) => 'xpay_transactions_' + id;
 const getMonthly = (total, tenor) => Math.ceil(total / tenor);
 
 function getSchedule(transaction) {
-  const start = new Date();
+  const start = transaction.createdAt ? new Date(transaction.createdAt) : new Date();
   return Array.from({ length: Number(transaction.tenor || 4) }, (_, index) => {
     const due = new Date(start.getFullYear(), start.getMonth() + index + 1, 11);
     const amount = index === Number(transaction.tenor || 4) - 1
@@ -389,7 +389,8 @@ function App() {
     setPaymentMethods(next); writeStore('xpay_methods', next); notify('Demo payment method removed.');
   }
 
-  const totalUsed = transactions.reduce((sum, item) => sum + Number(item.total || 0), 0);
+  const now = new Date();
+  const totalUsed = transactions.filter((item) => { const date = new Date(item.createdAt || 0); return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear(); }).reduce((sum, item) => sum + Number(item.total || 0), 0);
   const points = 1250 + transactions.length * 25;
   const nextPayment = transactions.flatMap((item) => getSchedule(item)).sort((a, b) => a.due - b.due)[0];
   const formattedDate = (date) => date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
