@@ -918,3 +918,81 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     max-width: 26%;
   }
 }
+
+
+/* Official XPay mark is the only graphical brand logo across the responsive app. */
+.desktop-brand-mark,
+.desktop-auth-logo,
+.dashboard-welcome-art img,
+.sidebar-promo-logo,
+.page-header-brand,
+.embedded-brand-logo {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  image-rendering: auto;
+  -webkit-user-drag: none;
+}
+
+.desktop-brand-mark {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  transform: none;
+}
+
+.desktop-auth-logo {
+  width: 82px;
+  height: 82px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  transform: none;
+}
+
+.sidebar-promo {
+  position: relative;
+}
+.sidebar-promo-logo {
+  width: 42px;
+  height: 42px;
+  margin: 0 0 10px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.page-header-brand {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 7px;
+}
+
+.dashboard-welcome-art img {
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+@media (max-width: 899px) {
+  .page-header {
+    gap: 10px;
+  }
+  .page-header-brand {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    border-radius: 7px;
+  }
+  .page-heading {
+    min-width: 0;
+  }
+  .page-kicker {
+    font-size: 7px;
+    letter-spacing: .075em;
+  }
+}
