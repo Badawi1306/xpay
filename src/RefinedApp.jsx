@@ -1205,8 +1205,20 @@ function App() {
     </Page>;
   } else if (screen === 'transaction-detail') {
     const transaction = selectedTransaction || transactions[0];
-    view = <Page title="Order details" subtitle="Your transaction and repayment schedule." go={go} back="transactions">
-      {transaction ? <div className="detail-content"><section className="detail-order"><span>ORDER ID</span><strong>{transaction.id}</strong><h2>{transaction.productName}</h2><strong className="detail-price">{money(transaction.total)}</strong><small className="status-pill confirmed">Demo purchase recorded</small></section><h3>Repayment schedule</h3><section className="schedule-card">{getSchedule(transaction).map((item) => <div className="schedule-row" key={item.sequence}><span className="schedule-number">{item.sequence}</span><div><b>{formattedDate(item.due)}</b><small>Scheduled installment</small></div><strong>{money(item.amount)}</strong></div>)}</section><p className="prototype-note">Repayment dates are generated for demonstration and do not represent a real financial obligation.</p></div> : <EmptyState title="Order not found" description="Return to activity and choose another order." action={() => go('transactions')} actionLabel="Back to activity" />}
+    const transactionKey = transaction?.dbId || transaction?.id;
+    const transactionInstallments = enrichedInstallments.filter((item) => item.transactionId === transactionKey || item.transactionCode === transaction?.id);
+    const remainingBalance = transactionInstallments.filter((item) => item.status !== 'paid').reduce((sum, item) => sum + item.amount, 0);
+    view = <Page title="Order details" subtitle="Your transaction and monthly repayment plan." go={go} back="transactions">
+      {transaction ? <div className="detail-content">
+        <section className="detail-order"><span>ORDER ID</span><strong>{transaction.id}</strong><h2>{transaction.productName}</h2><strong className="detail-price">{money(transaction.total)}</strong><small className="status-pill confirmed">Purchase recorded</small><div className="detail-balance"><span>Remaining installments</span><b>{money(remainingBalance)}</b></div></section>
+        <div className="installment-section-heading"><h3>Monthly installments</h3><span>{transactionInstallments.filter((item) => item.status === 'paid').length}/{transactionInstallments.length} paid</span></div>
+        <section className="schedule-card">{transactionInstallments.map((item) => <div className="schedule-row schedule-row-payment" key={item.id}>
+          <span className="schedule-number">{item.sequence}</span>
+          <div><b>{displayDateOnly(item.dueDate)}</b><small>Installment {item.sequence} of {transaction.tenor}</small>{item.status === 'paid' && item.paymentMethod && <small>Paid via {PAYMENT_METHODS.find((method) => method.id === item.paymentMethod)?.label || item.paymentMethod}</small>}</div>
+          <div className="schedule-row-end"><strong>{money(item.amount)}</strong><span className={'installment-status ' + item.status}>{item.status === 'paid' ? 'Paid' : item.status === 'overdue' ? 'Overdue' : 'Upcoming'}</span>{item.status !== 'paid' && <button className="mini-pay-button" onClick={() => beginInstallmentPayment(item)}>Pay now</button>}</div>
+        </div>)}</section>
+        <p className="prototype-note">Installment payments on XPay are simulated for this prototype. No bank transfer, QRIS payment, or real money movement takes place.</p>
+      </div> : <EmptyState title="Order not found" description="Return to activity and choose another order." action={() => go('transactions')} actionLabel="Back to activity" />}
     </Page>;
   } else if (screen === 'profile') {
     view = <Page title="My profile" subtitle="Your account and preferences." go={go} active="profile">
@@ -1254,10 +1266,32 @@ function App() {
       <div className="notifications-content">{notificationItems.map((item) => <button className="notification-card" key={item.id} onClick={() => go(item.action)}><span className="notification-icon">♢</span><span><b>{item.title}</b><small>{item.description}</small></span><i>›</i></button>)}</div>
     </Page>;
   } else if (screen === 'calendar') {
-    const scheduleItems = transactions.flatMap((item) => getSchedule(item).map((schedule) => ({ ...schedule, product: item.productName, id: item.id + '-' + schedule.sequence }))).sort((a, b) => a.due - b.due);
-    view = <Page title="Payment calendar" subtitle="A preview of scheduled demo installments." go={go} back="home">
-      <div className="calendar-content"><section className="calendar-summary"><span>Upcoming installments</span><strong>{scheduleItems.length}</strong><small>across {transactions.length} demo purchases</small></section>
-        {scheduleItems.length ? scheduleItems.map((item) => <div className="calendar-event" key={item.id}><span className="calendar-date">{item.due.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span><div><b>{item.product}</b><small>Installment {item.sequence}</small></div><strong>{money(item.amount)}</strong></div>) : <EmptyState title="Nothing scheduled" description="When you make a demo purchase, its installment schedule will appear here." action={() => go('deals')} />}
+    const dueInstallments = enrichedInstallments.filter((item) => item.status !== 'paid');
+    const paidInstallments = enrichedInstallments.filter((item) => item.status === 'paid');
+    const visibleInstallments = enrichedInstallments.filter((item) => installmentFilter === 'all' || (installmentFilter === 'unpaid' ? item.status !== 'paid' : item.status === 'paid')).sort((a, b) => a.due - b.due);
+    const dueTotal = dueInstallments.reduce((sum, item) => sum + item.amount, 0);
+    const overdueTotal = dueInstallments.filter((item) => item.status === 'overdue').reduce((sum, item) => sum + item.amount, 0);
+    const paidTotal = paidInstallments.reduce((sum, item) => sum + item.amount, 0);
+    view = <Page title="Installments" subtitle="Your monthly repayments, due dates, and payment history." go={go} back="home" active="calendar">
+      <div className="calendar-content installment-center">
+        <div className="installment-overview-grid">
+          <section className="installment-overview-card installment-overview-main"><span>Total outstanding</span><strong>{money(dueTotal)}</strong><small>{dueInstallments.length} installments remaining</small></section>
+          <section className="installment-overview-card"><span>Overdue</span><strong className={overdueTotal ? 'amount-overdue' : ''}>{money(overdueTotal)}</strong><small>{dueInstallments.filter((item) => item.status === 'overdue').length} past-due installments</small></section>
+          <section className="installment-overview-card"><span>Already paid</span><strong>{money(paidTotal)}</strong><small>{paidInstallments.length} successful demo payments</small></section>
+        </div>
+        <div className="installment-payment-callout"><div><span>NEXT PAYMENT</span><b>{nextPayment ? money(nextPayment.amount) : 'All caught up'}</b><small>{nextPayment ? nextPayment.product + ' · Due ' + displayDateOnly(nextPayment.dueDate) : 'You have no outstanding installments.'}</small></div>{nextPayment && <button className="button button-primary" onClick={() => beginInstallmentPayment(nextPayment)}>Pay now</button>}</div>
+        <div className="installment-list-heading"><div><span>YOUR REPAYMENT PLAN</span><h2>Monthly installments</h2></div><span>{enrichedInstallments.length} total</span></div>
+        <div className="installment-filter-row">
+          <button className={installmentFilter === 'unpaid' ? 'active' : ''} onClick={() => setInstallmentFilter('unpaid')}>To pay ({dueInstallments.length})</button>
+          <button className={installmentFilter === 'paid' ? 'active' : ''} onClick={() => setInstallmentFilter('paid')}>Paid ({paidInstallments.length})</button>
+          <button className={installmentFilter === 'all' ? 'active' : ''} onClick={() => setInstallmentFilter('all')}>All ({enrichedInstallments.length})</button>
+        </div>
+        {visibleInstallments.length ? <div className="installment-list">{visibleInstallments.map((item) => <article className="installment-card" key={item.id}>
+          <div className="installment-card-date"><span>{dateFromOnly(item.dueDate).toLocaleDateString('en-GB', { day: '2-digit' })}</span><small>{dateFromOnly(item.dueDate).toLocaleDateString('en-GB', { month: 'short' })}</small></div>
+          <div className="installment-card-main"><b>{item.product}</b><small>Installment {item.sequence} · Due {displayDateOnly(item.dueDate)}</small>{item.status === 'paid' && <small>Paid {item.paymentMethod ? 'via ' + (PAYMENT_METHODS.find((method) => method.id === item.paymentMethod)?.label || item.paymentMethod) : ''}</small>}</div>
+          <div className="installment-card-end"><strong>{money(item.amount)}</strong><span className={'installment-status ' + item.status}>{item.status === 'paid' ? 'Paid' : item.status === 'overdue' ? 'Overdue' : 'Upcoming'}</span>{item.status !== 'paid' && <button className="mini-pay-button" onClick={() => beginInstallmentPayment(item)}>Pay now</button>}</div>
+        </article>)}</div> : <EmptyState title={installmentFilter === 'paid' ? 'No payments yet' : 'You are all caught up'} description={installmentFilter === 'paid' ? 'Completed installment payments will appear here.' : 'Your unpaid monthly installments will appear here after a demo purchase.'} action={installmentFilter === 'paid' ? undefined : () => go('deals')} actionLabel="Explore games" />}
+        <p className="prototype-note">Demo payment centre. Marking an installment as paid updates your XPay prototype ledger only. It does not transfer money or contact a bank.</p>
       </div>
     </Page>;
   } else if (screen === 'rewards') {
