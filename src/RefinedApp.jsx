@@ -100,8 +100,9 @@ function OriginalScreen({ screen, hotspots = [], inputs = [], nav = false, extra
   const config = IMG[screen];
   return <div className="screen-viewport">
     <div className="screen-scroll">
-      <div className="screen-canvas" style={{ aspectRatio: config.w + '/' + config.h }}>
+      <div className={'screen-canvas screen-canvas-' + screen} style={{ aspectRatio: config.w + '/' + config.h }}>
         <img className="screen-image" src={'/screens/' + encodeURIComponent(config.file)} alt={'XPay ' + screen} draggable="false" />
+        {['login', 'register', 'otp-method', 'otp-verify', 'terms', 'home'].includes(screen) && <img className={'embedded-brand-logo embedded-brand-logo--' + screen} src="/brand/xpay-logo.webp" alt="XPay official logo" draggable="false" />}
         {hotspots.map((hotspot, index) => <button key={screen + '-h-' + index} className="hotspot" aria-label={hotspot.label} title={hotspot.label} style={{ left: (hotspot.x / W * 100) + '%', top: (hotspot.y / config.h * 100) + '%', width: (hotspot.w / W * 100) + '%', height: (hotspot.h / config.h * 100) + '%' }} onClick={hotspot.onClick} />)}
         {inputs.map((input, index) => <input key={screen + '-i-' + index} className="screen-input" style={{ left: (input.x / W * 100) + '%', top: (input.y / config.h * 100) + '%', width: (input.w / W * 100) + '%', height: (input.h / config.h * 100) + '%', background: input.value ? (input.surface || '#fff') : 'transparent' }} value={input.value} onChange={(event) => input.onChange(event.target.value)} placeholder={input.placeholder} type={input.type || 'text'} autoComplete={input.autoComplete} maxLength={input.maxLength} inputMode={input.inputMode} />)}
         {extra}
@@ -129,7 +130,7 @@ function DesktopSidebar({ active, go }) {
   ];
   return <aside className="desktop-sidebar">
     <button className="desktop-brand" onClick={() => go('home')} aria-label="XPay home">
-      <span className="desktop-brand-mark">XP</span><span><b>XPay</b><small>PAY LATER, BUILT FOR GAMERS</small></span>
+      <img className="desktop-brand-mark" src="/brand/xpay-logo.webp" alt="XPay official logo" /><span><b>XPay</b><small>PAY LATER, BUILT FOR GAMERS</small></span>
     </button>
     <div className="sidebar-label">WORKSPACE</div>
     <nav className="sidebar-nav">{primary.map((item) => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => go(item.id)}><span>{item.icon}</span>{item.label}</button>)}</nav>
@@ -178,7 +179,7 @@ function DesktopAuth({ screen, fields, update, go, login, register, verifyOtp, a
   return <div className="desktop-auth">
     <section className="desktop-auth-brand">
       <div className="desktop-auth-pattern">XPAY · GAMES · TOP-UP · XPAY · SUBSCRIPTION ·</div>
-      <div className="desktop-auth-logo">XP<span>AY</span></div>
+      <img className="desktop-auth-logo" src="/brand/xpay-logo.webp" alt="XPay official logo" />
       <div className="desktop-auth-message"><span>PAY LATER, BUILT FOR GAMERS</span><h1>Level up your<br/>gaming experience.</h1><p>Discover your next favourite game and make every purchase feel more flexible.</p></div>
       <div className="desktop-auth-foot"><span>XPAY PROTOTYPE</span><span>PLAY MORE. PLAN SMARTER.</span></div>
     </section>
@@ -228,7 +229,7 @@ function DesktopDashboard({ go, userName, transactions, totalUsed, nextPayment, 
     <div className="desktop-dashboard">
       <section className="dashboard-welcome">
         <div><span className="dashboard-eyebrow">YOUR GAMING WALLET</span><h2>Ready for your next gaming purchase?</h2><p>Explore exclusive deals and flexible demo installment plans.</p><button className="button button-primary" onClick={() => go('deals')}>Explore XPay deals <span>→</span></button></div>
-        <div className="dashboard-welcome-art"><span>XP</span><b>PLAY<br/>SMARTER.</b><small>XPAY PAYLATER</small></div>
+        <div className="dashboard-welcome-art"><img src="/brand/xpay-logo.webp" alt="XPay official logo" /><b>PLAY<br/>SMARTER.</b><small>XPAY PAYLATER</small></div>
       </section>
       <section className="dashboard-stat-grid">
         <article className="dashboard-stat"><span>AVAILABLE SPENDING LIMIT</span><strong>{money(Math.max(0, 2500000 - totalUsed))}</strong><small>Demo account limit · Rp2.500.000</small><div className="stat-progress"><i style={{width: Math.min(100, totalUsed / 2500000 * 100) + '%'}}/></div></article>
