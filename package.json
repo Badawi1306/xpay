@@ -1,0 +1,21 @@
+{
+  "name": "xpay-bootstrap",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "unpack": "node scripts/unpack-source.mjs",
+    "dev": "npm run unpack && vite --host 0.0.0.0",
+    "build": "npm run unpack && vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.2",
+    "vite": "^7.1.7"
+  }
+}
