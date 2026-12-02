@@ -310,3 +310,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .product-detail-content, .checkout-content { padding-left: 16px; padding-right: 16px; }
   .activity-content, .notifications-content, .settings-content, .spending-content, .calendar-content, .rewards-content, .help-content, .application-content, .detail-content, .profile-content { padding-left: 16px; padding-right: 16px; }
 }
+
+.favorite-toggle { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; cursor: pointer; }
+.favorite-toggle:active { transform: scale(.94); }
